@@ -338,8 +338,19 @@ const GABRIEL_MINA = { id: 'gabriel_mina', k: 'gabriel', x: 262, y: 198, dir: 'u
 const RUTA_CRUCE = [[1120, 420], [880, 400], [760, 330], [690, 250], [560, 140]];
 async function cruce(c) {
   const s = c.escena;
+  // la criatura NO se ve: solo su sombra en el suelo, la hierba que se mueve y su respiración.
+  // Su aparición se guarda para la mina.
   const cr = c.crear('criatura_cruce', 'criatura', RUTA_CRUCE[0][0], RUTA_CRUCE[0][1], 'left');
-  cr.brilla = 30;
+  cr.sprite.setAlpha(0);
+  cr.sombra.setScale(3.2, 2.4).setAlpha(0.55);
+  const hojas = s.time.addEvent({ delay: 110, loop: true, callback: () => {
+    if (cr.muerto) return hojas.remove();
+    for (let k = 0; k < 2; k++) {
+      const h = s.add.rectangle(cr.x + Phaser.Math.Between(-26, 26), cr.y - Phaser.Math.Between(0, 18), 2, 2, k ? 0x3c5a2a : 0x5a4a2a).setDepth(cr.y + 1);
+      s.tweens.add({ targets: h, y: h.y - Phaser.Math.Between(6, 16), x: h.x + Phaser.Math.Between(-6, 6), alpha: 0, duration: 700, onComplete: () => h.destroy() });
+    }
+  } });
+  s.time.delayedCall(4500, () => { if (!cr.muerto) s.sound.play('sfx_sollozo', { volume: 0.22 }); });
   c.patrulla({
     vig: cr, radio: 120,
     alVer: async c2 => {
@@ -353,7 +364,7 @@ async function cruce(c) {
       c2.jugador.sprite.setPosition(808, 520); c2.jugador.setDir('up');
       await c2.esperar(500);
       await c2.negro(false, 600);
-      await c2.decir(L('nino:miedo', 'Me vio... No. Fue un sueño dentro del sueño.'), 'Escóndete en los matorrales junto al camino y no te muevas hasta que pase.');
+      await c2.decir(L('nino:miedo', 'Algo me alcanzó a ver... No. Fue un sueño dentro del sueño.'), 'Escóndete en los matorrales junto al camino y no te muevas hasta que pase.');
       c2.finPatrulla();
       cruce(c2);
     },
@@ -388,7 +399,7 @@ PM.MAPAS.bosque = {
     { id: 'cruce', una: true, x: 700, y: 400, w: 220, h: 130, si: () => f('gabriel_corrio') && !f('cruce_ok'), fn: async c => {
       c.ambiente(null);
       c.sonido('latido');
-      await c.decir('El bosque se queda en silencio. Los grillos dejan de cantar.', 'Algo grande se arrastra entre los árboles, a la derecha.');
+      await c.decir('El bosque se queda en silencio. Los grillos dejan de cantar.', 'Algo grande se arrastra entre los árboles, a la derecha. No se ve. Solo se oye.');
       await c.decir(L('nino:miedo', '...'), 'Escóndete en los matorrales junto al camino y no te muevas hasta que pase.');
       c.ambiente('bosque');
       cruce(c);

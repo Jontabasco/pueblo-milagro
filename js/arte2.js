@@ -72,6 +72,7 @@ function dibujarCasaTia(scene) {
 }
 
 // Orilla del monte, de noche: donde termina el Barrio Viejo y empieza el camino viejo a la mina (960 × 540)
+PM.ORILLA_CLAROS = [[330, 214], [701, 466], [597, 300], [409, 314], [261, 86]];
 PM.CAMINO_ORILLA = [[960, 470], [800, 440], [640, 380], [500, 300], [380, 220], [260, 150], [190, 90], [150, 0]];
 const distCamino = (x, y) => {
   let m = 1e9; const C = PM.CAMINO_ORILLA;
@@ -101,6 +102,8 @@ function dibujarOrilla(scene) {
   for (let i = 0; i < 150; i++) {
     const x = r() * 980 - 10, y = r() * 600;
     if (distCamino(x, y) < 70) continue;
+    // sin árboles encima de la cruz ni de los escondites del prólogo (un árbol más abajo los tapa)
+    if (PM.ORILLA_CLAROS.some(([cx, cy]) => Math.abs(x - cx) < 80 && y > cy && y - cy < 110)) continue;
     bq(['pino_alto', 'pino_medio', 'pino_chico', 'roble', 'arbusto', 'arbol_seco'][r() * 6 | 0], x, y);
   }
   for (let i = 0; i < 40; i++) {

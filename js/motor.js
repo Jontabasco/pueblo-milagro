@@ -7,7 +7,7 @@ const DIRV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- Estado de la partida ----------
-const estadoNuevo = () => ({ mapa: 'bosque', x: null, y: null, dir: 'up', flags: {}, items: [], pistas: [] });
+const estadoNuevo = () => ({ mapa: 'orilla2000', x: null, y: null, dir: 'up', flags: {}, items: [], pistas: [] });
 PM.estado = estadoNuevo();
 PM.flag = k => !!PM.estado.flags[k];
 PM.tiene = k => PM.estado.items.includes(k);
@@ -634,7 +634,7 @@ PM.mostrarTitulo = async (sndIntro) => {
   } else {
     PM.estado = estadoNuevo();
     PM.borrarPartida();
-    g.scene.start('Mundo', { mapa: 'bosque', spawn: 'inicio' });
+    g.scene.start('Mundo', { mapa: 'orilla2000', spawn: 'inicio' });
   }
 };
 // ---------- Música (archivos mp3, con fundido entre pistas) ----------

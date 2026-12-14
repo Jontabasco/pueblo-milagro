@@ -4,9 +4,13 @@
 const PM = window.PM;
 const L = (q, t) => { const [h, c] = q.split(':'); return { q: h, c: c || 'neutral', t }; };
 const f = k => PM.flag(k), tiene = k => PM.tiene(k);
+const fv = k => PM.estado.flags[k]; // valor guardado (números, objetos), no solo sí/no
 
 PM.objetivo = () => {
-  if (!f('prologo_fin')) return 'Seguir a Gabriel.';
+  if (!f('prologo_fin')) {
+    if (!f('esc_fin')) return ({ 1: 'Encontrar a Gabriel. Está escondido en la orilla del monte.', 2: 'Encontrar a Gabriel otra vez.', 3: 'Encontrar a Gabriel. La última vez.' })[fv('esc_ronda')] || 'Jugar con Gabriel.';
+    return 'Seguir a Gabriel.';
+  }
   if (!f('reten_ok')) return 'Pasar el filtro sanitario y llegar al pueblo.';
   if (!tiene('llave')) return 'Llegar a la plaza. Alguien debe tener la llave de la casa.';
   if (!tiene('llave_nueva')) {
@@ -394,6 +398,143 @@ async function cruce(c) {
   s.evento(async c2 => { c2.sonido('latido'); await c2.decir(L('nino:miedo', 'Se fue...'), L('nino', 'Gabriel. Tengo que encontrar a Gabriel.')); });
 }
 
+// ---------- Prólogo: las escondidas en la orilla del monte (año 2000) ----------
+// El mismo lugar al que Mateo vuelve el sábado. Tres rondas; cada una más rara que la anterior.
+const ESCONDITES = {
+  tronco: { x: 701, y: 466, pieza: 'tronco', r: [676, 440, 50, 40], vacio: 'Detrás del tronco caído no hay nadie. Huele a hongo.' },
+  roca: { x: 597, y: 300, pieza: 'roca_grande', r: [572, 270, 52, 42], vacio: 'Detrás de la roca no hay nadie. Solo piedritas.' },
+  arbusto: { x: 409, y: 314, pieza: 'arbusto', r: [384, 286, 50, 42], vacio: 'Mateo mete la mano entre las ramas. Nada. Se pica con una espina.' },
+  cruz: { x: 330, y: 214, r: [300, 182, 62, 46] },
+  tocon: { x: 261, y: 86, pieza: 'tocon', r: [236, 58, 52, 42], vacio: '' },
+};
+// dónde está Gabriel en cada ronda (en la tercera no está en ninguno)
+const ESC_RONDA = { 1: 'tronco', 2: 'cruz', 3: null };
+
+async function contar(c, hasta, ronda) {
+  await c.decir('Mateo se tapa los ojos y cuenta contra un pino.');
+  await c.negro(true, 500);
+  await c.decir(`Uno... dos... tres... cuatro... ${hasta === 20 ? '...quince... dieciséis... diecisiete... dieciocho... diecinueve...' : '...siete... ocho... nueve...'}`, `¡${hasta === 20 ? 'Veinte' : 'Diez'}! ¡Ahí voy!`);
+  c.set('esc_ronda', ronda);
+  await c.negro(false, 700);
+}
+
+async function buscarEn(c, k) {
+  const r = fv('esc_ronda'), e = ESCONDITES[k];
+  if (f('esc_fin') || !r) {
+    if (k === 'cruz') return c.decir('La cruz de madera. Las veladoras siguen prendidas.');
+    return c.decir(k === 'tocon' ? 'Un tocón viejo, podrido por dentro.' : e.vacio);
+  }
+  if (r === 1 && k === 'tronco') {
+    const g = c.crear('gabriel_e', 'gabriel', e.x + 14, e.y - 4, 'down');
+    c.sonido('blip');
+    await c.decir(L('gabriel:sonrisa', '¡Ay! ¡Me encontraste!'), L('nino', 'Se te veía el pelo, menso.'), L('gabriel:sonrisa', '¡Otra! Ahora cuenta hasta veinte. Y no hagas trampa.'));
+    await g.mover(760, 440, 90); await g.desvanecer(300); g.quitar();
+    await contar(c, 20, 2);
+    c.ambiente('tarde'); // los grillos se callan
+    await c.decir('Los grillos se callan. Todos al mismo tiempo.');
+    return;
+  }
+  if (r === 2 && k === 'cruz') {
+    const g = c.crear('gabriel_e', 'gabriel', 352, 206, 'up');
+    g.brilla = 30;
+    c.jugador.mirarHacia(g.x, g.y);
+    await c.decir('Gabriel no está escondido. Está parado frente a la cruz, mirándola.');
+    await c.decir(L('nino', '¡Te encontré! ...¿Gabriel?'), L('gabriel', 'Mateo, mira. Alguien prendió velas.'));
+    g.setDir('down');
+    await c.decir('Hay tres veladoras al pie de la cruz. La cera todavía está blanda. Alguien estuvo aquí hace nada.', 'En el palo de la cruz, alguien escribió con navaja: 1980.');
+    await c.decir(L('gabriel', '¿Quién se murió aquí?'), L('nino', 'Nadie. Es por los que se perdieron en el monte, dice mi papá.'), L('nino', 'Ya vámonos, ¿no?'));
+    await c.decir(L('gabriel:sonrisa', 'Una más. La última, Mateo. Ahora sí no me vas a encontrar.'));
+    await g.mover(420, 260, 90); await g.desvanecer(300); g.quitar();
+    await c.negro(true, 400);
+    await c.decir('Mateo cuenta hasta diez, muy rápido.', '¡Diez! ¡Ahí voy!');
+    c.set('esc_ronda', 3);
+    s3(c);
+    await c.negro(false, 700);
+    return;
+  }
+  if (r === 3) {
+    const vistos = fv('esc_vistos') || {};
+    vistos[k] = true; c.set('esc_vistos', vistos);
+    if (k === 'tocon') return finEscondidas(c);
+    if (k === 'cruz') return c.decir('Las veladoras de la cruz siguen prendidas. Nadie las apaga, aunque sopla el viento.');
+    return c.decir(e.vacio, L('nino', '¿Gabriel? Ya no juego, eh.'));
+  }
+  if (k === 'cruz') return c.decir('Una cruz de madera, vieja. Al pie hay veladoras prendidas.');
+  return c.decir(e.vacio);
+}
+
+// Tercera ronda: el monte cambia. Una gallina donde no debería haber gallinas y un perro echado que mira.
+function s3(c) {
+  const s = c.escena;
+  s.esc3 = [
+    // encima de los arbustos de la orilla del camino, para que se vean
+    s.add.image(560, 338, 'pb_g_gallina_frente').setOrigin(0.5, 1).setDepth(420),
+    s.add.image(660, 392, 'pb_g_perro_dormido').setOrigin(0.5, 1).setDepth(470),
+  ];
+}
+
+async function finEscondidas(c) {
+  const s = c.escena;
+  await c.decir('Detrás del tocón no hay nadie.', 'Solo hay huellas chiquitas en el lodo. Suben por el camino viejo.');
+  c.sonido('latido');
+  await c.esperar(700);
+  await c.decir(L('gabriel', '¡Mateo! ¡Aquí arriba!'), L('gabriel', '¡Vi la luz otra vez! ¡Está en la mina!'));
+  await c.decir(L('nino:miedo', '¡Gabriel, no! ¡Se acabó el juego! ¡Regrésate!'));
+  c.set('esc_fin');
+  c.ambiente('bosque');
+}
+
+PM.MAPAS.orilla2000 = {
+  w: 960, h: 540, jugador: 'nino',
+  dibujar: s => {
+    PM.arte.dibujarOrilla(s);
+    for (const e of Object.values(ESCONDITES)) if (e.pieza) s.add.image(e.x, e.y, 'bq_' + e.pieza).setOrigin(0.5, 1).setDepth(e.y);
+    PM.arte.c1(s, 'veladoras', 330, 236);
+    if (fv('esc_ronda') === 3 && !f('esc_fin')) s3({ escena: s });
+  },
+  libre: PM.libreOrilla,
+  solidos: [],
+  spawns: { inicio: [772, 430, 'left'], monte: [190, 70, 'down'] },
+  musica: '01_pesadilla_bosque',
+  amb: () => fv('esc_ronda') >= 2 && !f('esc_fin') ? 'tarde' : 'bosque',
+  luz: () => ({ a: 0.78, color: 0x04060e, r: 110, luces: [[330, 200, 46]] }),
+  niebla: 10,
+  lugares: [{ t: 'Orilla del monte · 2000', x: 600, y: 300, w: 360, h: 240 }],
+  salidas: [{ x: 120, y: 50, w: 110, h: 16, a: 'bosque', sp: 'inicio', si: () => f('esc_fin') }],
+  inter: [
+    ...Object.entries(ESCONDITES).map(([k, e]) => ({ x: e.r[0], y: e.r[1], w: e.r[2], h: e.r[3], fn: c => buscarEn(c, k) })),
+    { x: 532, y: 312, w: 56, h: 40, si: () => fv('esc_ronda') === 3 && !f('esc_fin'), fn: async c => {
+      await c.decir('Una gallina. Aquí, en el monte, de noche.', 'No cacarea. No parpadea. Nomás mira a Mateo.');
+      c.escena.esc3?.[0]?.setTexture('pb_g_gallina_espalda');
+    } },
+    { x: 632, y: 368, w: 56, h: 38, si: () => fv('esc_ronda') === 3 && !f('esc_fin'), fn: c => c.decir('Un perro flaco, echado en el camino.', 'No respira. Pero tiene los ojos abiertos, y siguen a Mateo.') },
+    { x: 860, y: 400, w: 60, h: 120, fn: c => c.decir(f('esc_fin') ? 'La barda donde termina el pueblo. Del otro lado se ve la luz de la casa.' : 'La barda donde termina el pueblo. Del otro lado está la casa.') },
+  ],
+  disparadores: [
+    // pistas: una risita cuando Mateo se acerca a donde está Gabriel
+    { id: 'risa1', una: true, x: 640, y: 380, w: 140, h: 120, si: () => fv('esc_ronda') === 1, fn: c => c.decir('Se oye una risita ahogada. Muy cerca.') },
+    { id: 'risa2', una: true, x: 300, y: 160, w: 200, h: 130, si: () => fv('esc_ronda') === 2, fn: c => c.decir('Ya no se oye ninguna risita. Solo el viento en los pinos.') },
+    { id: 'risa3', una: true, x: 440, y: 220, w: 160, h: 120, si: () => fv('esc_ronda') === 3, fn: c => { c.sonido('latido'); return c.decir('Se oye una risita... detrás de Mateo. Del lado del pueblo.', L('nino:miedo', '...¿Gabriel?')); } },
+  ],
+  alEntrar: async c => {
+    if (fv('esc_ronda')) return;
+    await c.negro(true, 10);
+    await c.tarjeta('Prólogo', 'Aquella noche · año 2000', 3200);
+    const g = c.crear('gabriel_e', 'gabriel', 732, 416, 'right');
+    c.jugador.mirarHacia(g.x, g.y);
+    await c.negro(false, 1500);
+    await c.decir(
+      L('gabriel:sonrisa', '¡Mateo! Vi una luz allá arriba, por la mina.'),
+      L('nino', 'Mamá dijo que no viniéramos al monte de noche.'),
+      L('gabriel:sonrisa', 'Entonces juguemos aquí, en la orillita. ¡A las escondidas! Tú cuentas.'),
+      L('nino', 'Nomás un ratito, eh. Y no te vayas lejos.'),
+    );
+    await g.mover(700, 404, 90); await g.desvanecer(300); g.quitar();
+    await contar(c, 10, 1);
+    await c.decir('Camina con las flechas o WASD. En el teléfono, arrastra el dedo sobre el juego.', 'Para buscar, acércate a un escondite y presiona Z (o toca el botón de acción).');
+  },
+};
+
 PM.MAPAS.bosque = {
   w: 1280, h: 720, jugador: 'nino',
   escondites: [[668, 438, 84, 46], [520, 322, 96, 30]],
@@ -450,14 +591,10 @@ PM.MAPAS.bosque = {
   ],
   alEntrar: async c => {
     if (f('gabriel_corrio')) return;
-    await c.negro(true, 10);
-    await c.tarjeta('Prólogo', 'Aquella noche · año 2000', 3200);
-    await c.negro(false, 1500);
     const g = c.npc('gabriel');
     await c.decir(
-      L('gabriel:sonrisa', '¡Mateo! Por aquí. Vi una luz allá arriba, por la mina.'),
-      L('nino', 'Mamá dijo que no viniéramos al monte de noche.'),
-      L('gabriel:sonrisa', 'Nomás tantito. ¡Ándale, no seas miedoso!'),
+      L('nino', '¡Gabriel! ¡Ya, en serio! Si mamá se entera...'),
+      L('gabriel:sonrisa', '¡Nomás tantito! ¡A que no me alcanzas!'),
     );
     await g.mover(640, 560, 70);
     await g.mover(780, 500, 70);
@@ -466,7 +603,7 @@ PM.MAPAS.bosque = {
     g.quitar();
     c.set('gabriel_corrio');
     if (!c.npc('gabriel_mina')) c.escena.crearNPC(GABRIEL_MINA);
-    await c.decir(L('nino', '¡Gabriel! ¡Espérame!'), 'Camina con las flechas o WASD. En el teléfono, arrastra el dedo sobre el juego.');
+    await c.decir(L('nino', '¡Gabriel! ¡Espérame!'));
   },
 };
 

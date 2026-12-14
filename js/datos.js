@@ -100,10 +100,20 @@ PM.OBJETOS = {
   giros: { n: 'Giros del norte', i: 10, d: 'Sobres con dinero que llegaron durante años. Ninguno trae remitente. Todos tienen la misma letra.', leer: 'giros' },
   desarmador: { n: 'Desarmador', i: 11, d: 'Un desarmador de mango amarillo de la caja de herramientas de papá.' },
   llave_nueva: { n: 'Llave nueva', i: 2, d: 'La llave de la chapa nueva. Me la dio la tía Chayo.' },
+  volante: { n: 'Volante de Kevin', i: 13, d: '"SE BUSCA. Kevin Ramírez, 17 años." Me lo dio su mamá en el tianguis.', leer: 'volante' },
+  celular: { n: 'Celular de Kevin', i: 14, d: 'Pantalla estrellada. Todavía prende. Tiene un video de cuatro segundos.', leer: 'video' },
 };
 
 // Documentos que se pueden leer
 PM.DOCUMENTOS = {
+  volante: [
+    'SE BUSCA\n\nKevin Ramírez, 17 años.\nSalió al monte el sábado pasado y no regresó.\nLlevaba sudadera gris y mochila negra.\n\nCualquier informe con su mamá, doña Mari.',
+    'Abajo, escrito a mano con pluma azul:\n\n"Salía al monte a buscar señal pal celular. Arriba de la loma sí agarra."',
+  ],
+  video: [
+    'Un video de cuatro segundos, grabado de noche, en el monte.\n\nSe mueve mucho. Se oye a Kevin respirar rápido.\n\nAl fondo, entre los árboles, una fila de lucecitas que avanzan despacio. Velas.',
+    'Se oye una voz, lejos, que reza. Muchas voces, al mismo tiempo, como una sola.\n\nEn el último segundo la cámara apunta al suelo y alguien dice, muy cerca del teléfono:\n\n"Ya te vieron."',
+  ],
   foto: [
     'Al reverso de la fotografía, con la letra de mamá:\n\n"Para cuando ya no esté.\nGabriel guardaba sus tesoros donde nadie barría."',
   ],

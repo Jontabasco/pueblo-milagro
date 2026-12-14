@@ -26,6 +26,25 @@ PM.ENEMIGOS = {
     derrota: ['El perro se echa en el lodo. Respira rápido.', 'Por un momento parece solo un perro.'],
     huir: 0.5,
   },
+  // domingo, en el monte de día, junto a la reja de la mina: más grande y más enfermo que el perro del sábado
+  coyote: {
+    n: 'Coyote del monte', pv: 30, sprite: 'perro_combate', escala: 0.95, tinte: 0xc8c0b4, grito: 'alarido',
+    entrada: 'De la boca de la mina sale un coyote. Tiene el lomo reventado de hongos blancos, y algunos le llegan a la cara. Camina de lado, como si no supiera dónde tiene las patas.',
+    ataques: [
+      { anim: 'zarpazo', dano: [5, 8], txt: 'Le tira una mordida a la pierna.' },
+      { anim: 'alarido', dano: [2, 4], san: 6, txt: 'Abre el hocico y no sale un aullido: sale un llanto. De niño.' },
+      { anim: 'agarre', dano: [6, 9], peso: 0.5, txt: 'Se le echa encima. Huele a tierra mojada.' },
+    ],
+    escuchar: [
+      'Lo oyes por dentro: no tiene hambre. Tiene frío. Quiere bajar, bajar más, adonde está caliente.',
+      'Adentro de él hay algo que no es él. Te está viendo a ti, no al coyote.',
+      'Sabes dónde le duele. También sabes que ya no le duele a él.',
+    ],
+    estados: ['No te quita los ojos de encima.', 'Cojea. Los hongos del lomo sangran blanco.', 'Apenas se sostiene. Llora.'],
+    aturdido: 'El coyote se encoge ante la luz y se tapa los ojos con el lomo.',
+    derrota: ['El coyote se echa junto a la reja.', 'Los hongos del lomo se cierran, como si se durmieran.'],
+    huir: 0.4,
+  },
 };
 
 // Devuelve el guion de combate para un enemigo. Termina con api.fin('ganado' | 'perdido' | 'huyo').
@@ -102,6 +121,6 @@ PM.batalla = (clave, op = {}) => async api => {
 // Atajo para los mapas: inicia el combate con la vida actual de Mateo
 PM.pelear = (c, clave, op = {}) => {
   const E = PM.ENEMIGOS[clave];
-  return c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, grito: E.grito, guion: PM.batalla(clave, op) });
+  return c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, grito: E.grito, guion: PM.batalla(clave, op) });
 };
 }

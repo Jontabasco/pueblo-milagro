@@ -455,7 +455,7 @@ class Mundo extends Phaser.Scene {
 // ---------- Combate por turnos ----------
 // La criatura es una persona transformada que sufre: tiembla, se queja al recibir golpes y sus ataques
 // van acompañados de alaridos (assets/sfx/). Cada ataque tiene su propia animación.
-PM.SFX = ['alarido', 'grito_ataque', 'quejido', 'sollozo', 'rezo'];
+PM.SFX = ['alarido', 'grito_ataque', 'quejido', 'sollozo', 'rezo', 'flauta'];
 class Combate extends Phaser.Scene {
   constructor() { super('Combate'); }
   init(d) { this.d = d; }
@@ -471,6 +471,7 @@ class Combate extends Phaser.Scene {
     this.add.image(0, 0, 'fondo_combate').setOrigin(0);
     this.sombra = this.add.ellipse(320, 262, 170, 18, 0x000000, 0.45);
     this.enemigo = this.add.sprite(320, 262, this.d.cfg.enemigo || 'criatura_combate', 0).setOrigin(0.5, 1).setDepth(10).setScale(this.d.cfg.escala || 1);
+    if (this.d.cfg.tinte) this.enemigo.setTint(this.d.cfg.tinte);
     this.cameras.main.fadeIn(400);
     PM.audio.ambiente('combate');
     PM.musica('02_combate_criatura', 0.6);

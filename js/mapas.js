@@ -410,21 +410,10 @@ PM.MAPAS.bosque = {
       await c.esperar(400);
       await c.decir(L('gabriel', 'Hay alguien adentro, Mateo.'), L('gabriel', 'Está llorando.'));
       g.setDir('up');
-      c.sonido('latido'); await c.esperar(900);
-      c.sonido('latido'); await c.esperar(900);
-      c.sonido('puerta'); c.sacudir(300, 0.004); // crujen las tablas
-      await c.esperar(800);
-      // la criatura sale de la boca de la mina
-      c.sonido('susto'); c.sacudir(900, 0.012);
-      const cr = c.crear('criatura', 'criatura', 262, 150, 'down');
-      cr.brilla = 34;
-      cr.sprite.setAlpha(0); cr.sombra.setAlpha(0);
-      await cr.desvanecer(1200, 1);
-      g.setDir('down');
-      await Promise.all([cr.mover(262, 174, 14), g.mover(288, 228, 30)]);
-      j.mirarHacia(cr.x, cr.y);
-      await c.decir(L('nino:miedo', '¡Gabriel, atrás!'));
-      await cr.mover(266, 190, 60); // se lanza
+      c.sonido('latido'); await c.esperar(700);
+      // la criatura sale de la mina: cinemática y, sin respiro, el combate
+      c.musica(null, 0, true); c.ambiente(null);
+      await PM.cineMina(c.escena);
       await c.combate({ heroe: { n: 'Mateo, 10 años', pv: 24, max: 24 }, minimo: 4, guion: tutorialCombate });
       await c.negro(true, 150);
       await c.decir('Algo frío le toca el brazo. Arde como una quemada.');

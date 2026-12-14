@@ -78,6 +78,10 @@ PM.HABLANTES = {
   mama_kevin: { n: 'Mamá de Kevin', r: { neutral: 18 } },
   cofrade: { n: 'Cofrade' },
   hombre: { n: 'Voz de hombre' },
+  papa: { n: 'Papá' },
+  mama: { n: 'Mamá' },
+  cantor: { n: 'El que canta la lotería' },
+  marchanta: { n: 'Señora de los puestos' },
   telefono: { n: 'Mensaje de voz' },
 };
 

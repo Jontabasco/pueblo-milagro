@@ -12,7 +12,9 @@ PM.GENTE = ['rojo_corre1', 'rojo_corre2', 'rojo_patea', 'rojo_frente', 'rojo_esp
   'nina_corre1', 'nina_corre2', 'nina_frente1', 'nina_frente2', 'nina_espalda1', 'nina_espalda2',
   'gallina_camina1', 'gallina_camina2', 'gallina_aletea', 'gallina_picotea', 'gallina_frente', 'gallina_espalda',
   'senora_barre1', 'senora_barre2', 'senora_quieta1', 'senora_quieta2', 'perro_parado', 'perro_dormido',
-  'senor_lee1', 'senor_lee2', 'palomas1', 'palomas2', 'pelota1'];
+  'senor_lee1', 'senor_lee2', 'palomas1', 'palomas2', 'pelota1',
+  // gente del domingo (tianguis, misa) y de la fiesta del 2000; _sentado = de espaldas
+  'abuela_bolsa', 'abuela_bolsa_sentado', 'joven_gorra', 'joven_gorra_sentado', 'senora_canasta', 'senora_canasta_sentado', 'viejo_baston', 'viejo_baston_sentado'];
 PM.SUELOS_PUEBLO = ['empedrado', 'losa_plaza', 'asfalto', 'banqueta', 'tierra', 'pasto_seco'];
 
 const pz = (scene, k, x, y, depth = y, ox = 0.5, oy = 1) => img(scene, 'pb_' + k, x, y, depth, ox, oy);

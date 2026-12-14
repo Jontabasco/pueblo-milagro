@@ -26,7 +26,12 @@ PM.objetivo = () => {
   if (!f('iglesia_vista')) return 'Asomarme a la iglesia.';
   if (!f('regreso_monte')) return 'Seguir a Gabriel.';
   if (!f('sabado_fin')) return 'Descansar.';
-  return 'Continuará: el domingo.';
+  if (!f('domingo')) {
+    if (!f('loteria_ok')) return 'Jugar a la lotería de la feria.';
+    return 'Buscar a papá.';
+  }
+  if (!f('canasta_vista')) return 'Domingo. Salir de la casa: la misa es a las diez.';
+  return 'Ir a misa de diez a San Miguel.';
 };
 
 // Pistas del diario de Mateo
@@ -44,6 +49,9 @@ PM.PISTAS = {
   cuaderno: 'En la clínica faltan los expedientes de agosto a noviembre de 1980. Mamá lo anotó en su cuaderno.',
   sudadera: 'En el tendedero hay una sudadera amarilla de niño, limpia y seca. Aquí no vive nadie desde hace veinte años.',
   voz: 'En la orilla del monte, una voz de hombre dijo mi nombre.',
+  fiesta: 'Soñé la fiesta del 2000. Papá habló aparte con el mayordomo y le dio la mano. Nunca lo había recordado.',
+  canasta: 'La cofradía me dejó una canasta en la puerta: "Tus hermanos de la Cofradía de San Miguel". Me llaman hermano.',
+  huellas: 'En el patio hay huellas de pies descalzos de niño. Van del tendedero a la puerta de la cocina y no regresan.',
 };
 
 // ---------- Plaza ----------
@@ -558,6 +566,140 @@ PM.MAPAS.orilla2000 = {
   },
 };
 
+// ---------- Bloque 10: segunda pesadilla. La fiesta de San Miguel, septiembre del 2000 ----------
+// La única vez que se ve al papá: siempre de espaldas. Mamá se va "un momento al centro de salud".
+const FIESTA_GENTE = [ // figurantes quietos: [pieza de frente, pieza de espaldas, x, y]
+  ['rojo_frente', 'rojo_espalda', 560, 548], ['verde_frente', 'verde_espalda', 724, 552], ['nina_frente1', 'nina_espalda1', 600, 590],
+  ['abuela_bolsa', 'abuela_bolsa_sentado', 452, 540], ['viejo_baston', 'viejo_baston_sentado', 830, 520], ['senora_canasta', 'senora_canasta_sentado', 860, 610],
+  ['joven_gorra', 'joven_gorra_sentado', 380, 600], ['rojo_frente', 'rojo_espalda', 940, 470], ['abuela_bolsa', 'abuela_bolsa_sentado', 330, 420],
+];
+const LOTERIA = {
+  tabla: ['El Gallo', 'La Luna', 'El Valiente', 'La Sirena'],
+  cantos: [
+    ['La Dama', 'La que puso el pie en el baile...'], ['El Gallo', 'El que le cantó a San Pedro...'], ['El Catrín', 'Don Ferruco en la alameda...'],
+    ['La Luna', 'El farol de los enamorados...'], ['El Diablito', 'Pórtate bien, cuatito...'], ['El Valiente', 'Por qué le corres, cobarde...'],
+    ['La Sirena', 'Con los cantos de sirena no te vayas a marear...'],
+  ],
+};
+async function jugarLoteria(c) {
+  if (f('loteria_ok')) return c.decir(L('cantor', 'Ya jugaste, mijo. Ve con tu papá.'));
+  await c.decir(L('cantor', '¡Una tabla para el chamaco! Son dos pesos... ándale, esta va por la casa.'),
+    'Tu tabla: El Gallo, La Luna, El Valiente y La Sirena. Hay que llenarla con frijolitos.');
+  let bien = 0, mal = 0;
+  for (const [carta, verso] of LOTERIA.cantos) {
+    await c.decir(L('cantor', `${verso} ¡${carta}!`));
+    const r = await c.elegir('¿La tienes en tu tabla?', ['¡Tengo! Pongo un frijolito.', 'No la tengo.'], 'nino');
+    const tiene = LOTERIA.tabla.includes(carta);
+    if ((r === 0) === tiene) { bien++; if (tiene) c.sonido('blip'); }
+    else { mal++; await c.decir(r === 0 ? 'La señora de al lado te quita el frijolito. "Esa no la tienes, mijo."' : 'La señora de al lado te pica el brazo. "¡Esa sí la tienes, despierta!"'); }
+  }
+  await c.decir(L('nino', '¡Lotería! ¡Lotería!'), L('cantor', '¡Tenemos ganador! Un gallito de dulce pa\'l chamaco.'));
+  if (!mal) await c.decir('Ni un frijolito fuera de lugar.');
+  c.sonido('item');
+  await c.esperar(600);
+  // la carta que nadie nombra
+  await c.decir('El cantor saca una carta más del mazo, por costumbre. La voltea.', 'Es una figura pálida, flaca, de pelo largo, bajando de cabeza por una pared de piedra.', 'Abajo dice: EL QUE BAJA.');
+  c.musica(null, 0, true);
+  await c.esperar(900);
+  await c.decir('Nadie la canta. Nadie dice nada. Toda la mesa mira su tabla.', L('nino', '¿Y esa cuál es? No viene en la mía.'), L('cantor', 'Esa no cuenta, mijo. Esa se coló.'), 'La guarda en la bolsa de la camisa. La banda vuelve a tocar.');
+  c.musica('06_plaza_tarde', 0.45);
+  c.set('loteria_ok');
+  // papá ya no está donde lo dejaste: ahora está junto a la iglesia
+  c.npc('papa')?.quitar();
+  const p = c.crear('papa', 'papa', 566, 318, 'up'); p.pose(PM.POSES.papa.hombros);
+  const m = c.crear('mayordomo2000', 'mayordomo2000', 604, 304, 'down');
+  await c.decir(L('nino', '¡Papá! ¡Gané!'), 'Donde lo dejaste ya no está.');
+}
+
+async function papaYMayordomo(c) {
+  const s = c.escena, p = c.npc('papa'), m = c.npc('mayordomo2000');
+  if (!p || !m) return;
+  c.jugador.mirarHacia(p.x, p.y);
+  await c.decir('Papá está junto a la iglesia, con Gabriel en los hombros, hablando con un señor de sombrero.', 'El señor es más joven, pero lo reconoces: es el mayordomo.');
+  await c.decir('No se oye lo que dicen. La banda toca muy fuerte.');
+  await c.esperar(800);
+  await c.decir('Papá asiente. Despacio. Como si le doliera el cuello.');
+  p.pose(PM.POSES.papa.mano);
+  await c.decir('Luego le da la mano.');
+  await c.esperar(700);
+  m.setDir('down');
+  await c.decir('El mayordomo te ve por encima del hombro de papá. Te sonríe.');
+  p.pose(PM.POSES.papa.hombros);
+  await c.decir(L('papa', 'Ahorita voy, Mateo. Quédate ahí.'), 'Papá no voltea.');
+  // el castillo
+  await c.esperar(600);
+  await c.decir('Alguien grita: "¡Ya va el castillo!"');
+  c.musica(null, 0, true);
+  for (let i = 0; i < 5; i++) {
+    c.destello(['rgba(255,220,120,.55)', 'rgba(170,90,255,.45)', 'rgba(255,140,80,.5)'][i % 3], 300);
+    c.sonido('golpe'); c.sacudir(220, 0.006);
+    await c.esperar(380);
+  }
+  // todo el pueblo voltea hacia el monte, al mismo tiempo
+  for (const o of s.fiestaGente || []) o.img.setTexture('pb_g_' + o.espalda);
+  for (const id of ['papa', 'mayordomo2000', 'cantor']) c.npc(id)?.setDir('up');
+  p.pose(PM.POSES.papa.hombros);
+  c.sonido('susto');
+  await c.esperar(1400);
+  await c.decir('Con el estruendo, todo el pueblo voltea hacia el monte. Todos al mismo tiempo.', 'Nadie mira el castillo.');
+  await c.decir(L('nino:miedo', '¿Papá...?'), L('gabriel', 'Mateo... alguien está llorando allá arriba.'));
+  c.set('pesadilla2');
+  await c.negro(true, 1800);
+  c.irA('recamara', 'cama');
+}
+
+PM.MAPAS.fiesta2000 = {
+  w: 1280, h: 720, jugador: 'nino',
+  dibujar: s => {
+    PM.arte.dibujarPlaza(s, true);
+    for (const y of [246, 268, 330, 546]) PM.arte.papelPicado(s, 262, y, 1000, y, 3000, 10 + (y % 7));
+    PM.arte.c1(s, 'castillo', 470, 318);
+    PM.arte.c1(s, 'banda', 640, 520);
+    PM.arte.c1(s, 'loteria', 404, 462);
+    PM.arte.c1(s, 'puesto_fruta', 300, 640);
+    PM.arte.c1(s, 'puesto_hierbas', 980, 640);
+    PM.arte.c1(s, 'bandera', 846, 300); PM.arte.c1(s, 'bandera', 436, 300);
+    s.fiestaGente = FIESTA_GENTE.map(([fr, es, x, y]) => ({ espalda: es, img: s.add.image(x, y, 'pb_g_' + fr).setOrigin(0.5, 1).setDepth(y) }));
+  },
+  solidos: [...plazaSolidos(), [440, 300, 60, 18], [616, 504, 48, 16], [374, 448, 60, 14], [268, 622, 64, 18], [948, 622, 64, 18]],
+  spawns: { inicio: [640, 664, 'up'] },
+  amb: 'noche',
+  musica: '06_plaza_tarde',
+  luz: () => ({ a: 0.6, color: 0x140818, r: 110, luces: [...lucesPlaza(), [404, 440, 90], [300, 610, 80], [980, 610, 80], [640, 470, 120], [470, 260, 70]] }),
+  brillos: () => PM.PLAZA.faroles.map(([x, y]) => [x, y - 64, 70]),
+  niebla: 4,
+  lugares: [{ t: 'Fiesta de San Miguel · 2000', x: 300, y: 300, w: 700, h: 400 }],
+  npcs: [
+    { id: 'cantor', k: 'vendedor', x: 404, y: 430, dir: 'down', hablar: async c => jugarLoteria(c) },
+    { id: 'papa', k: 'papa', x: 616, y: 626, dir: 'up', voltea: false, si: () => !f('loteria_ok'), hablar: async c => c.decir(L('papa', 'Ándale, ve a jugar. Aquí te esperamos tu hermano y yo.'), L('gabriel:sonrisa', '¡Gánate un premio, Mateo!'), 'Papá no voltea. Mira hacia la iglesia.') },
+  ],
+  inter: [
+    { x: 374, y: 452, w: 60, h: 30, fn: c => jugarLoteria(c) },
+    { x: 440, y: 296, w: 60, h: 30, fn: c => c.decir('El castillo de San Miguel. Lo prenden a medianoche.', 'Hasta arriba tiene una rueda con el arcángel y su espada apuntando para abajo.') },
+    { x: 612, y: 500, w: 56, h: 30, fn: c => c.decir('La banda toca muy fuerte. El de la tuba tiene los ojos cerrados.') },
+    { x: 268, y: 612, w: 64, h: 40, fn: c => c.decir(L('marchanta', '¿Un mango con chile, mijo? Ándale, te lo regalo. Ya mero se acaba la fiesta.'), L('marchanta', 'Y luego, ¿quién sabe?')) },
+    { x: 948, y: 612, w: 64, h: 40, fn: c => c.decir('Un puesto de hierbas: ruda, pirul, árnica, manzanilla.', L('marchanta', 'Llévate una ramita de ruda, mijo. Pa\' que no se te pegue nada del monte.')) },
+    { x: 1030, y: 226, w: 250, h: 80, fn: c => c.decir('El centro de salud tiene la luz prendida. Ahí fue mamá.', 'En la ventana se mueve una sombra.') },
+  ],
+  disparadores: [
+    { id: 'papa_mayordomo', una: true, x: 500, y: 330, w: 180, h: 110, si: () => f('loteria_ok') && !f('pesadilla2'), fn: c => papaYMayordomo(c) },
+  ],
+  alEntrar: async c => {
+    if (f('pesadilla2')) return;
+    await c.negro(true, 10);
+    await c.tarjeta('Segunda pesadilla', 'La fiesta de San Miguel · septiembre del 2000', 3400);
+    const p = c.npc('papa'); p.pose(PM.POSES.papa.hombros);
+    const m = c.crear('mama', 'elena2000', 664, 626, 'left');
+    c.jugador.setDir('up');
+    await c.negro(false, 1600);
+    await c.decir('La plaza está llena. Huele a buñuelo y a pólvora.', 'Papá carga a Gabriel en los hombros. Está de espaldas, mirando la iglesia.');
+    await c.decir(L('mama', 'Voy un momentito al centro de salud. Ahorita los alcanzo.'), L('papa', '¿Ahorita? Es la fiesta.'), L('mama', 'Es nomás un momento. Cuídamelos.'));
+    await m.mover(760, 600, 70); await m.mover(1040, 330, 70); await m.desvanecer(500); m.quitar();
+    await c.decir(L('papa', 'Ándale, Mateo. Ve a jugar a la lotería. Aquí te esperamos.'), L('gabriel:sonrisa', '¡Tráeme un premio!'));
+    p.pose(PM.POSES.papa.hombros);
+  },
+};
+
 PM.MAPAS.bosque = {
   w: 1280, h: 720, jugador: 'nino',
   escondites: [[668, 438, 84, 46], [520, 322, 96, 30]],
@@ -780,6 +922,16 @@ PM.MAPAS.sala = {
   dibujar: s => {
     PM.arte.dibujarSala(s);
     if (f('vela')) s.add.image(77, 56, 'luz').setScale(1.6).setTint(0xffa040).setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD).setDepth(9600);
+    if (f('domingo')) {
+      // la canasta de la cofradía, junto a la puerta: pan dulce, un termo de café y una nota
+      const g = s.add.graphics().setDepth(330);
+      g.fillStyle(0x6a4424).fillRoundedRect(352, 314, 26, 14, 3);
+      g.lineStyle(1, 0x3e2612).strokeRoundedRect(352, 314, 26, 14, 3);
+      g.lineStyle(2, 0x6a4424).beginPath(); g.arc(365, 316, 10, Math.PI, 0); g.strokePath();
+      g.fillStyle(0xd9a25a).fillEllipse(359, 314, 9, 5).fillStyle(0xe8c070).fillEllipse(368, 313, 8, 5);
+      g.fillStyle(0x8a3aa8).fillRect(372, 309, 4, 8);
+      g.fillStyle(0xf0ead8).fillRect(355, 318, 8, 5);
+    }
   },
   solidos: [...muros, [624, 0, 16, 140], [624, 204, 16, 156], [44, 62, 56, 34], [202, 62, 36, 38], [62, 166, 112, 30], [290, 188, 60, 54], [420, 60, 176, 44]],
   spawns: { inicio: [320, 326, 'up'], puerta: [320, 326, 'up'], recamara: [600, 172, 'left'], patio: [40, 264, 'right'] },
@@ -787,8 +939,26 @@ PM.MAPAS.sala = {
   amb: 'interior',
   luz: () => ({ a: f('noche') ? 0.86 : 0.62, color: 0x0b0a12, r: f('linterna_ok') ? 125 : 70,
     luces: [[330, 100, f('noche') ? 50 : 120], ...(f('vela') ? [[77, 60, 130]] : [])] }),
-  salidas: [{ x: 296, y: 350, w: 48, h: 10, a: 'plaza', sp: 'casa' }, { x: 628, y: 140, w: 12, h: 64, a: 'recamara', sp: 'puerta' }, { x: 0, y: 236, w: 10, h: 56, a: 'patio', sp: 'casa' }],
+  salidas: [{ x: 296, y: 350, w: 48, h: 10, a: 'plaza', sp: 'casa', si: () => !f('domingo') }, { x: 628, y: 140, w: 12, h: 64, a: 'recamara', sp: 'puerta' }, { x: 0, y: 236, w: 10, h: 56, a: 'patio', sp: 'casa' }],
+  disparadores: [
+    // domingo: la canasta y, por ahora, el fin de lo construido
+    { id: 'sala_domingo_puerta', x: 296, y: 334, w: 48, h: 22, si: () => f('domingo'), fn: async c => {
+      if (!f('canasta_vista')) { c.jugador.sprite.body.reset(c.jugador.x, 318); return c.decir(L('mateo', 'Hay algo en el piso, junto a la puerta.')); }
+      await c.negro(true, 900);
+      await c.tarjeta('Continuará', 'La misa del domingo está en construcción', 3000, false);
+      PM.guardar();
+      PM.mostrarTitulo();
+      c.negro(false, 800);
+    } },
+  ],
   inter: [
+    { x: 348, y: 300, w: 36, h: 30, si: () => f('domingo'), fn: async c => {
+      if (f('canasta_vista')) return c.decir('La canasta de la cofradía. El pan sigue tibio.');
+      await c.decir('Una canasta de mimbre. Alguien la metió por debajo de la puerta... o abrió la puerta.', 'Adentro hay pan dulce, un termo de café todavía caliente y un listón morado amarrado al asa.');
+      await c.decir('Hay una nota, con letra bonita:', '"Bienvenido a casa. Tus hermanos de la Cofradía de San Miguel."', '"Misa de diez. Te guardamos tu lugar."');
+      await c.decir(L('mateo', '¿Mis hermanos?'), L('mateo:triste', 'Yo solo tuve un hermano.'));
+      c.set('canasta_vista'); c.pista('canasta');
+    } },
     { x: 40, y: 50, w: 72, h: 50, fn: async c => {
       if (f('vela')) return c.decir('La veladora sigue encendida. La Virgen mira hacia la puerta.');
       if (!tiene('cerillos')) return c.decir('Un altar pequeño: una estampa de la Virgen, un crucifijo, un rosario y una veladora apagada.', 'Está demasiado oscuro para ver qué más hay.');
@@ -907,10 +1077,20 @@ PM.MAPAS.recamara = {
       PM.estado.pv = PM.PV_MAX; // dormir cura
       PM.guardar();
       await c.negro(true, 1500);
-      await c.tarjeta('Fin del sábado', 'Capítulo 1 · El regreso', 3200, false);
-      await c.tarjeta('Continuará', 'El domingo está en construcción', 2800, false);
-      PM.mostrarTitulo();
-      c.negro(false, 800);
+      await c.decir('Ya casi amanece cuando por fin se queda dormido.');
+      c.irA('fiesta2000', 'inicio');
+      return;
+    }
+    if (f('pesadilla2') && !f('domingo')) {
+      // domingo temprano: despierta de la fiesta
+      c.set('domingo'); c.set('noche', false);
+      await c.negro(false, 1200);
+      await c.tarjeta('Domingo', 'Capítulo 1 · El regreso', 2600, false);
+      await c.decir(L('mateo:miedo', '...'), L('mateo', 'La fiesta. Otra vez soñé con la fiesta.'),
+        L('mateo:triste', 'Papá cargaba a Gabriel en los hombros. Y hablaba con ese señor. El mayordomo.'),
+        L('mateo', 'Nunca me había acordado de eso.'));
+      c.pista('fiesta');
+      PM.guardar();
       return;
     }
     if (f('recamara_vista')) return;
@@ -922,7 +1102,17 @@ PM.MAPAS.recamara = {
 // ---------- El patio de atrás ----------
 PM.MAPAS.patio = {
   w: 640, h: 360,
-  dibujar: s => PM.arte.dibujarPatio(s),
+  dibujar: s => {
+    PM.arte.dibujarPatio(s);
+    if (f('domingo')) {
+      // huellas de pies descalzos: del tendedero a la puerta de la cocina, y no regresan
+      const g = s.add.graphics().setDepth(5);
+      for (let i = 0; i < 15; i++) {
+        const t = i / 14, x = 340 + t * 270, y = 226 + t * 40 + (i % 2 ? 5 : -5);
+        g.fillStyle(0x1c120a, 0.8).fillEllipse(x, y, 8, 5).fillEllipse(x + 5, y - 3, 2, 2).fillEllipse(x + 5, y + 2, 2, 2);
+      }
+    }
+  },
   solidos: [[0, 0, 640, 62], [0, 0, 14, 360], [0, 346, 640, 14], [624, 0, 16, 236], [624, 292, 16, 68],
     [44, 112, 60, 38], [182, 60, 56, 48], [546, 62, 28, 34], [540, 158, 40, 28], [296, 200, 8, 14], [358, 200, 8, 14], [452, 318, 36, 16], [104, 80, 34, 12]],
   spawns: { inicio: [596, 264, 'left'], casa: [596, 264, 'left'] },
@@ -931,6 +1121,10 @@ PM.MAPAS.patio = {
   luz: () => ({ a: f('noche') ? 0.84 : 0.45, color: 0x0b0a16, r: f('linterna_ok') ? 120 : 75, luces: [] }),
   salidas: [{ x: 630, y: 236, w: 10, h: 56, a: 'sala', sp: 'patio' }],
   inter: [
+    { x: 420, y: 222, w: 90, h: 50, si: () => f('domingo'), fn: async c => {
+      await c.decir('Huellas en la tierra. Pies descalzos, chiquitos. De niño.', 'Salen del tendedero y van hasta la puerta de la cocina.', 'No hay huellas de regreso.');
+      if (!f('huellas_vistas')) { c.set('huellas_vistas'); c.pista('huellas'); await c.decir(L('mateo:miedo', 'Anoche no estaban.')); }
+    } },
     { x: 180, y: 96, w: 60, h: 24, fn: async c => {
       if (tiene('desarmador')) return c.decir('El cuarto de herramientas. Huele a aceite viejo.');
       await c.decir('El cuarto de herramientas de papá. La puerta está hinchada por la humedad.', 'Empujas con el hombro. Cede.');

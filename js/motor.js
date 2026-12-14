@@ -100,6 +100,7 @@ class Carga extends Phaser.Scene {
     for (const k of PM.SFX) this.load.audio('sfx_' + k, `assets/sfx/${k}.mp3`);
     for (const k of PM.PIEZAS_CAP1) this.load.image('c1_' + k, `assets/cap1/${k}.png`);
     PM.cargarCineMina(this);
+    PM.cargarCineIglesia(this);
     this.load.on('progress', p => { const el = document.getElementById('carga'); if (el) el.textContent = `Cargando el pueblo… ${Math.round(p * 100)}%`; });
   }
   create() {
@@ -454,7 +455,7 @@ class Mundo extends Phaser.Scene {
 // ---------- Combate por turnos ----------
 // La criatura es una persona transformada que sufre: tiembla, se queja al recibir golpes y sus ataques
 // van acompañados de alaridos (assets/sfx/). Cada ataque tiene su propia animación.
-PM.SFX = ['alarido', 'grito_ataque', 'quejido', 'sollozo'];
+PM.SFX = ['alarido', 'grito_ataque', 'quejido', 'sollozo', 'rezo'];
 class Combate extends Phaser.Scene {
   constructor() { super('Combate'); }
   init(d) { this.d = d; }

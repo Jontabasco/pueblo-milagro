@@ -19,6 +19,7 @@ PM.objetivo = () => {
     return f('pista_foto') ? 'Buscar donde Gabriel escondía sus tesoros.' : 'Revisar la casa de la familia.';
   }
   if (!f('procesion_ok')) return 'Salir a la plaza sin que me vea la procesión.';
+  if (!f('iglesia_vista')) return 'Asomarme a la iglesia.';
   if (!f('regreso_monte')) return 'Seguir a Gabriel.';
   if (!f('sabado_fin')) return 'Descansar.';
   return 'Continuará: el domingo.';
@@ -106,12 +107,17 @@ async function procesion(c) {
   c.set('procesion_ok');
   s.evento(async c2 => {
     c2.sonido('campana');
-    await c2.decir(L('mateo', 'Ya entraron a la iglesia.'));
-    const g = s.crearNPC({ id: 'gabriel', k: 'gabriel', x: 640, y: 506, dir: 'down', solido: false });
-    g.brilla = 46; g.sprite.setAlpha(0); g.sombra.setAlpha(0);
-    await g.desvanecer(1200, 1);
-    await c2.decir(L('mateo:miedo', 'Ahí está otra vez. Junto al kiosco.'));
+    await c2.decir(L('mateo', 'Ya entraron a la iglesia.'), L('mateo', 'La puerta se quedó entreabierta. Se oye que rezan.'));
   });
+}
+// Después de asomarse a la iglesia, Gabriel aparece junto al kiosco
+async function gabrielKiosco(c) {
+  const s = c.escena;
+  const g = s.crearNPC({ id: 'gabriel', k: 'gabriel', x: 640, y: 506, dir: 'down', solido: false });
+  g.brilla = 46; g.sprite.setAlpha(0); g.sombra.setAlpha(0);
+  c.jugador.mirarHacia(g.x, g.y);
+  await g.desvanecer(1200, 1);
+  await c.decir(L('mateo:miedo', 'Ahí está otra vez. Junto al kiosco.'));
 }
 
 PM.MAPAS.plaza = {
@@ -221,12 +227,22 @@ PM.MAPAS.plaza = {
       a.setDir('down');
       c.set('hablo_mayordomo');
     } },
-    { id: 'gabriel', k: 'gabriel', x: 640, y: 506, dir: 'down', solido: false, brilla: 46, si: () => f('procesion_ok') && !f('persecucion') },
+    { id: 'gabriel', k: 'gabriel', x: 640, y: 506, dir: 'down', solido: false, brilla: 46, si: () => f('iglesia_vista') && !f('persecucion') },
   ],
   inter: [
-    { x: 612, y: 206, w: 56, h: 30, fn: c => f('noche')
-      ? c.decir('La puerta de la iglesia está cerrada. Adentro rezan muchas voces, todas al mismo tiempo.')
-      : c.decir('Cerrado. Un letrero dice: "Misas suspendidas por la contingencia sanitaria. Novena de San Miguel: a partir del domingo."', 'Miras por la cerradura. En la oscuridad, alguien barre. El sonido de la escoba no tiene ritmo.') },
+    { x: 612, y: 206, w: 56, h: 30, fn: async c => {
+      if (f('noche') && f('procesion_ok') && !f('iglesia_vista')) {
+        // Mateo se asoma por la rendija: cinemática del rezo
+        c.musica(null, 0, true); c.ambiente(null);
+        await PM.cineIglesia(c);
+        c.set('iglesia_vista');
+        c.ambiente('noche');
+        await gabrielKiosco(c);
+        return;
+      }
+      return f('noche')
+      ? c.decir(f('iglesia_vista') ? 'La puerta de la iglesia está cerrada. Ya no se oye nada adentro.' : 'La puerta de la iglesia está cerrada. Adentro rezan muchas voces, todas al mismo tiempo.')
+      : c.decir('Cerrado. Un letrero dice: "Misas suspendidas por la contingencia sanitaria. Novena de San Miguel: a partir del domingo."', 'Miras por la cerradura. En la oscuridad, alguien barre. El sonido de la escoba no tiene ritmo.'); } },
     { x: 1124, y: 206, w: 40, h: 26, fn: c => c.decir('CENTRO DE SALUD. "Consulta de lunes a viernes, de 9:00 a 14:00. Use cubrebocas."', L('mateo:triste', 'Aquí trabajaba mamá. Aquí empezó todo, supongo.'), L('mateo', 'Hasta el lunes.')) },
     { x: 1060, y: 206, w: 50, h: 24, fn: c => f('noche')
       ? c.decir('La ventana de la clínica está oscura.')
@@ -276,7 +292,7 @@ PM.MAPAS.plaza = {
       c.pista('lupe');
     } },
     // Gabriel corre hacia el callejón del Barrio Viejo
-    { id: 'gabriel_kiosco', una: true, x: 520, y: 440, w: 240, h: 180, si: () => f('procesion_ok') && !f('persecucion'), fn: async c => {
+    { id: 'gabriel_kiosco', una: true, x: 520, y: 440, w: 240, h: 180, si: () => f('iglesia_vista') && !f('persecucion'), fn: async c => {
       const g = c.npc('gabriel'), j = c.jugador;
       j.mirarHacia(g.x, g.y);
       c.musica('12_gabriel_fin_capitulo', 0.6);

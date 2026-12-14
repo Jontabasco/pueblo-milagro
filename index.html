@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pueblo Milagro</title>
+<meta name="claude:search" content="RPG de terror en pixel art de 16 bits con vista cenital, jugable en el navegador y en el celular. Incluye un prólogo con un combate por turnos y un primer capítulo en un pueblo rural: diálogos con retratos, inventario, documentos para leer y escenas nocturnas con luz de linterna. Parecido a un survival horror clásico de consola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--tinta:#ece3d6;--tenue:#b3a594;--marco:#d8cdb8;--panel:rgba(14,10,14,.93);--acento:#e2177c}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000}
+body{display:grid;place-items:center;overflow:hidden;color:var(--tinta);font-family:"Pixelify Sans",monospace;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#marco{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;background:#000}
+#juego{position:absolute;inset:0}
+#juego canvas{touch-action:none;image-rendering:pixelated}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.ventana{background:var(--panel);border:max(2px,.5cqh) solid var(--marco);box-shadow:0 0 0 max(2px,.5cqh) #1a1416 inset,0 0 0 max(1px,.25cqh) #000;border-radius:max(3px,.8cqh)}
+#carga{position:absolute;inset:0;display:grid;place-items:center;font-size:max(14px,4cqh);color:var(--tenue)}
+
+/* Diálogo */
+#dialogo{position:absolute;left:2.5cqw;right:2.5cqw;bottom:3cqh;z-index:30;display:flex;gap:2.4cqw;align-items:flex-start;padding:2.6cqh 2.4cqw;min-height:27cqh;cursor:pointer}
+#dRetrato{flex:none;height:22cqh;aspect-ratio:60/72;background:url(assets/retratos.png) 0 0/1900% 100% no-repeat;background-position-x:calc(var(--i,0)*100%/18);image-rendering:pixelated;border:max(2px,.4cqh) solid #000;outline:max(1px,.3cqh) solid var(--marco)}
+#dCuerpo{flex:1;display:flex;flex-direction:column;gap:1cqh}
+#dNombre{font-weight:700;color:#f1c27a;font-size:max(13px,4cqh)}
+#dTexto{font-size:max(14px,4.5cqh);line-height:1.3;white-space:pre-line}
+#dialogo.narra{justify-content:center;text-align:center}
+#dialogo.narra #dTexto{color:#cfc5b4}
+#dSigue{position:absolute;right:2.2cqw;bottom:1.8cqh;width:0;height:0;border-left:1.1cqh solid transparent;border-right:1.1cqh solid transparent;border-top:1.4cqh solid var(--marco);animation:late .8s steps(2) infinite}
+@keyframes late{50%{opacity:.2}}
+#dOpciones{display:flex;flex-direction:column;gap:.8cqh;margin-top:.6cqh}
+#dOpciones button,#cComandos button{text-align:left;background:none;border:0;padding:.6cqh 1cqw .6cqh 3cqw;font-size:max(14px,4.2cqh);min-height:44px;position:relative;border-radius:4px}
+#dOpciones button.sel,#cComandos button.sel{background:rgba(226,23,124,.25)}
+#dOpciones button.sel::before,#cComandos button.sel::before{content:"›";position:absolute;left:.8cqw;color:#f1c27a}
+
+/* Avisos */
+#toast{position:absolute;top:13cqh;left:50%;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:1.5cqw;padding:1.4cqh 2.4cqw;font-size:max(13px,3.8cqh);white-space:nowrap}
+.ico{display:inline-block;width:max(32px,9cqh);height:max(32px,9cqh);background:url(assets/objetos.png) 0 0/1600% 100% no-repeat;background-position-x:calc(var(--i,0)*100%/15);image-rendering:pixelated}
+#lugar{position:absolute;left:2.5cqw;top:3cqh;z-index:15;margin:0;padding:1cqh 2cqw;font-size:max(13px,3.6cqh);background:rgba(10,8,10,.78);border-left:max(3px,.6cqh) solid var(--acento);border-radius:3px;pointer-events:none}
+
+/* Fundidos y tarjetas */
+#negro{position:absolute;inset:0;z-index:20;background:#000;opacity:0;transition:opacity .6s;pointer-events:none}
+#negro.ver{opacity:1}
+#destello{position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0}
+#destello.ver{animation:dest .5s ease-out}
+@keyframes dest{0%{opacity:.9}100%{opacity:0}}
+#tarjeta{position:absolute;inset:0;z-index:40;background:#000;display:grid;place-content:center;text-align:center;gap:2cqh;opacity:0;transition:opacity .7s}
+#tarjeta.ver{opacity:1}
+#tTitulo{font-size:max(28px,11cqh);font-weight:700;line-height:1.05}
+#tSub{font-size:max(15px,4.6cqh);color:var(--tenue)}
+
+/* Documento */
+#documento{position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:rgba(0,0,0,.6)}
+#hoja{width:min(78cqw,120cqh);max-height:88cqh;overflow:auto;background:#e9dfc6;color:#2b2320;padding:4cqh 4cqw;border-radius:3px;box-shadow:0 1cqh 4cqh rgba(0,0,0,.6);background-image:repeating-linear-gradient(#e9dfc6 0 5.6cqh,#c9d3dc 5.6cqh calc(5.6cqh + 1px));display:flex;flex-direction:column;gap:2cqh}
+#docTexto{font-family:Caveat,cursive;font-size:max(18px,5.6cqh);line-height:1;white-space:pre-line;margin:0}
+#docPie{color:#6b5c4a;font-size:max(13px,3.4cqh)}
+#docBtn{align-self:flex-end;background:#2b2320;color:#e9dfc6;border:0;border-radius:4px;padding:0 3cqw;min-height:44px;font-size:max(14px,3.8cqh)}
+
+/* Inventario */
+#menu{position:absolute;inset:4cqh 4cqw;z-index:35;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:3cqw;padding:4cqh 3cqw}
+#mLista{display:flex;flex-wrap:wrap;align-content:flex-start;gap:1.4cqh}
+#mLista .obj{background:rgba(255,255,255,.05);border:max(2px,.4cqh) solid #3a2e30;border-radius:4px;padding:.8cqh;min-width:44px;min-height:44px}
+#mLista .obj.sel{border-color:var(--acento);background:rgba(226,23,124,.18)}
+#mLista .vacio{color:var(--tenue);font-size:max(13px,3.8cqh)}
+#mInfo{display:flex;flex-direction:column;gap:1.6cqh}
+#mNombre{margin:0;font-size:max(17px,5.4cqh);color:#f1c27a}
+#mDesc{margin:0;font-size:max(14px,4cqh);line-height:1.35}
+#mObjetivo{margin:auto 0 0;font-size:max(13px,3.6cqh);color:var(--tenue)}
+#mObjetivo::before{content:"Ahora: ";color:var(--acento)}
+#mPistas{margin:0;padding:0 0 0 1.2em;font-size:max(12px,3.2cqh);line-height:1.3;color:#cfc3ae;max-height:26cqh;overflow:auto}
+#mPistas:empty{display:none}
+#mPistasT{margin:0;font-size:max(12px,3.2cqh);color:var(--acento)}
+#mPistasT:empty{display:none}
+.fila{display:flex;gap:1.5cqw;flex-wrap:wrap}
+.btn{background:#2a2023;border:max(2px,.4cqh) solid var(--marco);border-radius:4px;padding:0 2.6cqw;min-height:44px;font-size:max(14px,3.8cqh)}
+.btn:hover{background:#3a2c30}
+
+/* Título */
+#titulo{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:2cqh;padding:0 7cqw 5cqh;background:linear-gradient(0deg,rgba(0,0,0,.85) 0 22%,rgba(0,0,0,0) 55%)}
+#titulo h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#titulo h1{margin:0;font-size:max(34px,13cqh);line-height:1;font-weight:700;color:#efe6d6;text-shadow:0 .6cqh 0 #5a1030}
+#titulo p{margin:0;color:var(--tenue);font-size:max(13px,3.8cqh);max-width:46ch}
+#titulo .fila{flex-direction:column;align-items:center;gap:1.4cqh;margin-top:1cqh}
+#titulo .btn{min-width:min(44cqw,320px);text-align:center;font-size:max(15px,4.6cqh)}
+
+/* Pantalla de inicio y cinemática */
+#inicio{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqh;background:#000;cursor:pointer;text-align:center;padding:0 6cqw}
+#inicio h1{margin:0;font-size:max(30px,11cqh);font-weight:700;color:#efe6d6;text-shadow:0 .6cqh 0 #5a1030}
+#inicio p{margin:0;color:var(--tenue);font-size:max(13px,3.8cqh)}
+#inicio .toca{color:var(--tinta);animation:late 1.6s ease-in-out infinite}
+#bSaltar{position:absolute;left:2cqw;top:2.5cqh;z-index:56;background:rgba(10,8,10,.6);border:1px solid #4a3a3c;border-radius:4px;min-height:40px;padding:0 1.6cqw;font-size:max(13px,3cqh);color:var(--tenue)}
+#bSaltar:hover{color:var(--tinta)}
+
+/* Combate */
+#combateUI{position:absolute;left:2.5cqw;right:2.5cqw;bottom:3cqh;z-index:22;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:2cqw}
+#cEstado,#cCaja{padding:2.4cqh 2cqw;min-height:26cqh}
+#cNombre{font-size:max(14px,4.2cqh);font-weight:700;color:#f1c27a}
+#cPV{font-size:max(13px,3.8cqh);margin:1cqh 0}
+#cBarraFondo{height:max(8px,2.4cqh);background:#2a1c1e;border:1px solid #000;border-radius:2px}
+#cBarra{height:100%;background:#4fa86a;transition:width .3s}
+#cBarra.bajo{background:#c23b2e}
+#cCaja{position:relative}
+#cMsg{font-size:max(14px,4.4cqh);line-height:1.3;margin:0}
+#cSigue{position:absolute;right:2cqw;bottom:1.8cqh;width:0;height:0;border-left:1.1cqh solid transparent;border-right:1.1cqh solid transparent;border-top:1.4cqh solid var(--marco);animation:late .8s steps(2) infinite}
+#cComandos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6cqh 1cqw}
+
+/* Botones de la esquina y controles táctiles */
+#esquina{position:absolute;top:2.5cqh;right:2cqw;z-index:55;display:flex;gap:1cqw}
+#esquina button{background:rgba(10,8,10,.6);border:1px solid #4a3a3c;border-radius:4px;min-height:36px;padding:0 1.2cqw;font-size:max(12px,2.6cqh);color:var(--tenue);opacity:.8}
+#esquina button:hover{opacity:1}
+.tactil{display:none}
+@media (pointer:coarse){
+  .tactil{display:flex;position:absolute;z-index:18;right:3cqw;bottom:5cqh;flex-direction:column;gap:2.4cqh;align-items:center}
+  .tactil button{width:max(56px,17cqh);height:max(56px,17cqh);border-radius:50%;background:rgba(20,14,18,.55);border:2px solid rgba(216,205,184,.7);font-size:max(13px,3.8cqh);color:var(--tinta)}
+  .tactil #tMenu{width:max(48px,13cqh);height:max(48px,13cqh)}
+  body.ocupado .tactil{display:none}
+}
+@media (prefers-reduced-motion:reduce){#dSigue,#cSigue{animation:none}#negro,#tarjeta{transition:none}#destello.ver{animation:none}}
+</style>
+</head>
+<body>
+<div id="marco">
+  <div id="juego"></div>
+  <div id="carga">Cargando el pueblo…</div>
+  <p id="lugar" hidden></p>
+  <div id="negro" hidden></div>
+  <div id="destello" hidden></div>
+
+  <div id="dialogo" class="ventana" hidden>
+    <div id="dRetrato" hidden></div>
+    <div id="dCuerpo">
+      <div id="dNombre"></div>
+      <div id="dTexto"></div>
+      <div id="dOpciones" hidden></div>
+    </div>
+    <div id="dSigue" hidden></div>
+  </div>
+
+  <div id="toast" class="ventana" role="status" hidden></div>
+
+  <div id="documento" hidden>
+    <div id="hoja"><p id="docTexto"></p><div id="docPie"></div><button id="docBtn" type="button">Cerrar</button></div>
+  </div>
+
+  <div id="menu" class="ventana" hidden>
+    <div id="mLista"></div>
+    <div id="mInfo">
+      <h2 id="mNombre">Cosas</h2>
+      <p id="mDesc"></p>
+      <div class="fila"><button id="mLeer" class="btn" type="button" hidden>Leer</button><button id="mCerrar" class="btn" type="button">Cerrar</button></div>
+      <p id="mObjetivo"></p>
+      <p id="mPistasT"></p><ul id="mPistas"></ul>
+    </div>
+  </div>
+
+  <div id="combateUI" hidden>
+    <div id="cEstado" class="ventana"><div id="cNombre"></div><div id="cPV"></div><div id="cBarraFondo"><div id="cBarra"></div></div></div>
+    <div id="cCaja" class="ventana"><p id="cMsg"></p><div id="cComandos" hidden></div><div id="cSigue" hidden></div></div>
+  </div>
+
+  <div id="tarjeta" hidden><div id="tTitulo"></div><div id="tSub"></div></div>
+
+  <div id="titulo" hidden>
+    <h1>Pueblo Milagro</h1>
+    <p>Prólogo y Capítulo 1 · prototipo jugable. Mejor con audífonos y con la luz apagada.</p>
+    <div class="fila">
+      <button id="btnNueva" class="btn" type="button">Nueva partida</button>
+      <button id="btnContinuar" class="btn" type="button" hidden>Continuar</button>
+    </div>
+    <p>Flechas o WASD para caminar · Z, Espacio o Enter para examinar · X para tus cosas. En el teléfono: arrastra para caminar y usa los botones.</p>
+  </div>
+
+  <div id="inicio" hidden>
+    <h1>Pueblo Milagro</h1>
+    <p class="toca">Toca la pantalla o pulsa una tecla para comenzar</p>
+    <p>Mejor con audífonos y con la luz apagada.</p>
+  </div>
+  <button id="bSaltar" type="button" hidden>Saltar ▸</button>
+
+  <div class="tactil"><button id="tMenu" type="button">Cosas</button><button id="tA" type="button">Acción</button></div>
+  <div id="esquina"><button id="bSonido" type="button">Sonido: sí</button><button id="bPantalla" type="button">Pantalla completa</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/arte2.js"></script>
+<script src="js/pueblo.js"></script>
+<script src="js/batalla.js"></script>
+<script src="js/mapas.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/motor.js"></script>
+<script>
+{
+  const PM = window.PM, $ = id => document.getElementById(id);
+  $('tA').addEventListener('pointerdown', e => { e.preventDefault(); if (PM.ui.ocupado()) PM.ui.avanzar(); else PM.input.accion = true; });
+  $('tMenu').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const s = PM.escena;
+    if (!PM.ui.ocupado() && s && !s.bloqueado && !s.titulo) s.evento(() => PM.ui.abrirMenu());
+  });
+  const pintarSonido = () => { $('bSonido').textContent = 'Sonido: ' + (PM.audio.mudo() ? 'no' : 'sí'); };
+  pintarSonido();
+  $('bSonido').addEventListener('click', () => { PM.audio.iniciar(); PM.audio.alternarMudo(); pintarSonido(); });
+  $('bPantalla').addEventListener('click', () => {
+    try {
+      const p = document.fullscreenElement ? document.exitFullscreen() : $('marco').requestFullscreen?.();
+      p?.catch?.(() => PM.ui.toast('Este navegador no permite pantalla completa aquí.'));
+    } catch { PM.ui.toast('Este navegador no permite pantalla completa aquí.'); }
+  });
+  setInterval(() => document.body.classList.toggle('ocupado', PM.ui.ocupado() || !!PM.escena?.bloqueado || !!PM.escena?.titulo), 200);
+}
+</script>
+</body>
+</html>

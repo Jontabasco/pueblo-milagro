@@ -7,20 +7,20 @@
 {
 const PM = window.PM;
 const A = 'assets/intro/';
-const IMG = ['cielo', 'montanas', 'bosque', 'frente', 'corte_criatura', 'corte_procesion', 'corte_campanario', 'fondo_titulo', 'logo', 'logo_brillo'];
+const IMG = ['cielo', 'montanas', 'bosque', 'frente', 'corte_procesion', 'corte_campanario', 'fondo_titulo', 'logo', 'logo_brillo'];
 const SPR = [];
 for (const h of ['gabriel_corre', 'gabriel_gestos', 'mateo_camina', 'mateo_gestos']) for (let k = 0; k < 8; k++) SPR.push(h + k);
 const T_TITULO = 47.0, BUCLE = { start: 47.0, duration: 9.6 };
 
 function cargarComun(s) {
   for (const k of IMG) if (!s.textures.exists('in_' + k)) s.load.image('in_' + k, A + k + '.png');
+  if (!s.textures.exists('in_mina')) s.load.image('in_mina', 'assets/bosque/mina.png');
   if (!PM.juego.cache.audio.exists('00_intro')) s.load.audio('00_intro', 'assets/musica/00_intro.mp3');
 }
-// Composición del título: cielo con la criatura escondida, niebla, ojos que brillan y el logo
+// Composición del título: cielo nublado, niebla y el logo
 function armarTitulo(s, conLogo = true) {
   s.add.image(320, 180, 'in_fondo_titulo').setDepth(0);
-  const ojos = [[220, 92], [234, 95]].map(([x, y]) => s.add.image(x, y, 'luz').setTint(0xff8020).setBlendMode(Phaser.BlendModes.ADD).setScale(0.07).setAlpha(0.5).setDepth(1));
-  s.tweens.add({ targets: ojos, alpha: 0.95, scale: 0.1, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  // (la criatura ya no está en las nubes: su aparición se guarda para la mina)
   for (let i = 0; i < 6; i++) {
     const n = s.add.image(Math.random() * 640, 120 + Math.random() * 240, 'niebla').setScale(2.5 + Math.random() * 1.5).setAlpha(0.22).setDepth(2);
     s.tweens.add({ targets: n, x: n.x + 160 + Math.random() * 100, duration: 18000 + Math.random() * 9000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -224,9 +224,19 @@ class Intro extends Phaser.Scene {
       this.destello(320);
       return im;
     };
-    const c1 = corte('corte_criatura');
+    // la mina: la criatura no se muestra; solo sus ojos dentro del túnel (su aparición es en el juego)
+    const c1 = this.add.container(0, 0).setScrollFactor(0).setDepth(60);
+    this.franjas.forEach(f => f.setVisible(true));
+    this.destello(320);
+    c1.add(this.add.rectangle(0, 0, 640, 360, 0x0a0204).setOrigin(0));
+    const mina = this.add.image(320, 300, 'in_mina').setOrigin(0.5, 1).setScale(1.7).setTint(0xb02a26);
+    c1.add(mina);
+    const ojosMina = [[300, 196], [324, 199]].map(([x, y]) => this.add.image(x, y, 'luz').setTint(0xff3010).setBlendMode(Phaser.BlendModes.ADD).setScale(0.04).setAlpha(0));
+    ojosMina.forEach(o => c1.add(o));
+    this.tweens.add({ targets: ojosMina, alpha: 1, scale: 0.07, duration: 900, delay: 900 });
     cam.shake(400, 0.01);
-    this.tweens.add({ targets: c1, scale: 1.08, duration: 4000 });
+    this.tweens.add({ targets: mina, scale: 1.85, duration: 4000 });
+    for (const d of [1800, 2900]) this.time.delayedCall(d, () => { cam.shake(160, 0.012); mina.setX(320 + (Math.random() < 0.5 ? -3 : 3)); });
     const rojo = this.add.rectangle(0, 0, 640, 360, 0xff2000, 0).setOrigin(0).setScrollFactor(0).setDepth(61).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: rojo, fillAlpha: 0.18, duration: 450, yoyo: true, repeat: -1 });
     await this.hasta(38.6);

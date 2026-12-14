@@ -334,6 +334,7 @@ const tutorialCombate = async api => {
 // Gabriel espera frente a la mina desde que corre hacia ella: se ve al acercarse por el camino
 const GABRIEL_MINA = { id: 'gabriel_mina', k: 'gabriel', x: 262, y: 198, dir: 'up', solido: false, brilla: 44, si: () => f('gabriel_corrio') && !f('prologo_fin') };
 
+// (SIN USAR por ahora: el usuario quitó el sigilo del prólogo el 2026-12-14; queda para usarlo después)
 // La criatura cruza el camino: Mateo niño tiene que esconderse en los matorrales hasta que pase
 const RUTA_CRUCE = [[1120, 420], [880, 400], [760, 330], [690, 250], [560, 140]];
 async function cruce(c) {
@@ -396,20 +397,11 @@ PM.MAPAS.bosque = {
     { x: 790, y: 436, w: 36, h: 28, fn: c => c.decir('Un tenis blanco, chiquito, hundido en el lodo.', L('nino', '¿Gabriel? ¡Se te cayó un tenis!'), 'Nadie contesta.') },
   ],
   disparadores: [
-    { id: 'cruce', una: true, x: 700, y: 400, w: 220, h: 130, si: () => f('gabriel_corrio') && !f('cruce_ok'), fn: async c => {
-      c.ambiente(null);
-      c.sonido('latido');
-      await c.decir('El bosque se queda en silencio. Los grillos dejan de cantar.', 'Algo grande se arrastra entre los árboles, a la derecha. No se ve. Solo se oye.');
-      await c.decir(L('nino:miedo', '...'), 'Escóndete en los matorrales junto al camino y no te muevas hasta que pase.');
-      c.ambiente('bosque');
-      cruce(c);
-    } },
-    { x: 706, y: 262, w: 34, h: 34, fn: c => c.decir('Una cruz de madera con una veladora apagada.', 'Tiene una fecha tallada con navaja: 1980.') },
-    { id: 'susurro', una: true, x: 560, y: 250, w: 260, h: 110, si: () => f('cruce_ok'), fn: async c => {
+    { id: 'susurro', una: true, x: 560, y: 250, w: 260, h: 110, si: () => f('gabriel_corrio'), fn: async c => {
       c.sonido('latido');
       await c.decir(L('gabriel', 'Mateo... ven.'), L('nino:miedo', '¡Gabriel! ¿Dónde estás?'), 'La voz viene de más arriba. De la mina.');
     } },
-    { id: 'mina', una: true, x: 170, y: 100, w: 240, h: 150, si: () => f('cruce_ok'), fn: async c => {
+    { id: 'mina', una: true, x: 170, y: 100, w: 240, h: 150, si: () => f('gabriel_corrio'), fn: async c => {
       const j = c.jugador;
       const g = c.npc('gabriel_mina') || c.escena.crearNPC(GABRIEL_MINA);
       j.mirarHacia(g.x, g.y);

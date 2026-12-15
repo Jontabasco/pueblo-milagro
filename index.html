@@ -54,6 +54,13 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 #tSub{font-size:max(15px,4.6cqh);color:var(--tenue)}
 
 /* Documento */
+#candado{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:36;padding:2.4cqh 3cqw;display:flex;flex-direction:column;align-items:center;gap:2cqh;min-width:46cqw}
+#kTitulo{font-size:max(13px,4cqh);text-align:center;max-width:60cqw;margin:0}
+#kRuedas{display:flex;gap:2.4cqw}
+.rueda{display:flex;flex-direction:column;align-items:center;gap:.6cqh;padding:.6cqh .8cqw;border:2px solid transparent;border-radius:6px}
+.rueda.sel{border-color:#e2177c;background:rgba(226,23,124,.15)}
+.rueda button{background:#2a1f22;border:1px solid #6b4a3a;color:#f1c27a;font-size:max(14px,4cqh);width:max(40px,8cqw);min-height:36px;border-radius:4px}
+.rueda span{font-size:max(22px,9cqh);font-family:monospace;color:#f4ead2;min-width:1.2em;text-align:center}
 #documento{position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:rgba(0,0,0,.6)}
 #hoja{width:min(78cqw,120cqh);max-height:88cqh;overflow:auto;background:#e9dfc6;color:#2b2320;padding:4cqh 4cqw;border-radius:3px;box-shadow:0 1cqh 4cqh rgba(0,0,0,.6);background-image:repeating-linear-gradient(#e9dfc6 0 5.6cqh,#c9d3dc 5.6cqh calc(5.6cqh + 1px));display:flex;flex-direction:column;gap:2cqh}
 #docTexto{font-family:Caveat,cursive;font-size:max(18px,5.6cqh);line-height:1;white-space:pre-line;margin:0}
@@ -147,6 +154,7 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 
   <div id="toast" class="ventana" role="status" hidden></div>
 
+  <div id="candado" class="ventana" hidden><p id="kTitulo"></p><div id="kRuedas"></div><div class="fila"><button id="kOk" class="btn" type="button">Probar</button><button id="kSalir" class="btn" type="button">Dejarlo</button></div></div>
   <div id="documento" hidden>
     <div id="hoja"><p id="docTexto"></p><div id="docPie"></div><button id="docBtn" type="button">Cerrar</button></div>
   </div>
@@ -156,7 +164,7 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
     <div id="mInfo">
       <h2 id="mNombre">Cosas</h2>
       <p id="mDesc"></p>
-      <div class="fila"><button id="mLeer" class="btn" type="button" hidden>Leer</button><button id="mCerrar" class="btn" type="button">Cerrar</button></div>
+      <div class="fila"><button id="mLeer" class="btn" type="button" hidden>Leer</button><button id="mCerrar" class="btn" type="button">Cerrar</button><button id="mTitulo" class="btn" type="button">Título</button></div>
       <p id="mObjetivo"></p>
       <p id="mPistasT"></p><ul id="mPistas"></ul>
     </div>

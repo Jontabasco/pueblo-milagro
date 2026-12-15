@@ -19,6 +19,7 @@ function esperarSiguiente() { return new Promise(r => { esperando = r; }); }
 const ACCION = ['KeyZ', 'Space', 'Enter', 'KeyE'];
 document.addEventListener('keydown', e => {
   if (!capa) return;
+  if (capa === 'candado' && candadoK) { candadoK(e); return; }
   if (opcionesActivas && ['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
     const o = opcionesActivas, d = /Up|KeyW|Left/.test(e.code) ? -1 : 1;
     o.i = (o.i + d + o.botones.length) % o.botones.length; marcarOpcion(); PM.audio.menu(); e.preventDefault(); return;
@@ -190,6 +191,16 @@ $('mLeer').addEventListener('click', async () => {
   if (o.leer === 'foto') PM.estado.flags.pista_foto = true;
 });
 $('mCerrar').addEventListener('click', cerrarMenu);
+// volver a la pantalla de título desde el menú de cosas
+$('mTitulo').addEventListener('click', async ev => {
+  ev.stopPropagation();
+  cerrarMenu();
+  const r = await elegir('¿Volver a la pantalla de título?', ['Guardar y volver al título', 'Volver sin guardar', 'Seguir jugando'], null);
+  if (r === 2) return;
+  if (r === 0) PM.guardar();
+  PM.musica(null, 0, true);
+  PM.mostrarTitulo();
+});
 
 // ---------- Pantalla de título ----------
 function titulo(hayPartida) {
@@ -212,6 +223,45 @@ function titulo(hayPartida) {
     panel.hidden = true;
     $('btnEscenas').onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) lista.firstChild?.focus(); };
     $('btnEscenasCerrar').onclick = () => { panel.hidden = true; $('btnEscenas').focus(); };
+  });
+}
+
+// ---------- Candado de números: devuelve la combinación (texto) o null si lo deja ----------
+let candadoK = null;
+function candado(titulo, n, inicial = '') {
+  const el = $('candado'), cont = $('kRuedas');
+  $('kTitulo').textContent = titulo;
+  const dig = Array.from({ length: n }, (_, i) => +(inicial[i] || 0));
+  let sel = 0;
+  cont.innerHTML = '';
+  const ruedas = dig.map((_, i) => {
+    const r = document.createElement('div'); r.className = 'rueda';
+    const up = document.createElement('button'); up.type = 'button'; up.textContent = '▲';
+    const sp = document.createElement('span');
+    const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼';
+    up.onclick = ev => { ev.stopPropagation(); sel = i; girar(1); };
+    dn.onclick = ev => { ev.stopPropagation(); sel = i; girar(-1); };
+    r.append(up, sp, dn); cont.appendChild(r); return { r, sp };
+  });
+  const pintar = () => ruedas.forEach((o, i) => { o.sp.textContent = dig[i]; o.r.classList.toggle('sel', i === sel); });
+  const girar = d => { dig[sel] = (dig[sel] + d + 10) % 10; PM.audio.menu(); pintar(); };
+  pintar();
+  el.hidden = false; capa = 'candado';
+  return new Promise(res => {
+    const fin = v => { el.hidden = true; capa = null; candadoK = null; PM.input && (PM.input.ultimoUI = performance.now()); res(v); };
+    $('kOk').onclick = ev => { ev.stopPropagation(); fin(dig.join('')); };
+    $('kSalir').onclick = ev => { ev.stopPropagation(); fin(null); };
+    candadoK = e => {
+      if (/ArrowLeft|KeyA/.test(e.code)) { sel = (sel + n - 1) % n; pintar(); }
+      else if (/ArrowRight|KeyD/.test(e.code)) { sel = (sel + 1) % n; pintar(); }
+      else if (/ArrowUp|KeyW/.test(e.code)) girar(1);
+      else if (/ArrowDown|KeyS/.test(e.code)) girar(-1);
+      else if (/^Digit\d$/.test(e.code)) { dig[sel] = +e.code.slice(5); sel = Math.min(n - 1, sel + 1); PM.audio.menu(); pintar(); }
+      else if (ACCION.includes(e.code)) fin(dig.join(''));
+      else if (['Escape', 'KeyX'].includes(e.code)) fin(null);
+      else return;
+      e.preventDefault();
+    };
   });
 }
 
@@ -244,6 +294,6 @@ const combate = {
 };
 $('combateUI').addEventListener('click', () => avanzar());
 
-PM.ui = { decir, elegir, toast, lugar, tarjeta, negro, destello, leer, abrirMenu, titulo, combate, avanzar, cortar,
+PM.ui = { decir, elegir, candado, toast, lugar, tarjeta, negro, destello, leer, abrirMenu, titulo, combate, avanzar, cortar,
   ocupado: () => !!capa, capa: () => capa, dormir };
 }

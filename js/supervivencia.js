@@ -98,19 +98,20 @@ PM.ENEMIGOS.ratas = {
 };
 
 // ---------- Mini jefe: el rey de las ratas ----------
-// Basado en el "rey de las ratas" real (Rattenkönig, registrado desde 1564): ratas con las colas anudadas y pegadas
-// (con pelo, mugre o sangre), que según Conrad Gesner (1551) eran "una rata vieja que se vuelve poderosa y a la que sus
-// crías alimentan", sentada en un trono de colas. En el folclor era un mal presagio, anuncio de peste.
-// Aquí: el rey (una rata vieja enorme) sobre el nudo de colas, con cuatro ratas amarradas. Reglas:
-//  · mientras queden 3 o más ratas amarradas, cubren al rey con su cuerpo: le haces la mitad de daño;
-//  · cada cuatro turnos (una sola vez), si falta alguna, llega una rata suelta a darle de comer al rey (lo cura) y se amarra al nudo;
-//  · su chillido de la peste avisa un turno antes y puede hacer sangrar;
-//  · si muere el rey, las amarradas se quedan quietas: atadas a un cadáver.
+// Basado en los "reyes de ratas" reales (Rattenkönig, registrados desde 1564 y guardados en museos): una masa redonda de
+// muchas ratas con las colas anudadas en el centro y los cuerpos hacia afuera, como una corona. Conrad Gesner (1551)
+// escribió que "el rey" era alimentado por las demás; en el folclor era presagio de peste.
+// Aquí: un nudo de unas veinticinco ratas, casi todas muertas y momificadas desde hace años, pegadas con mugre, sangre,
+// pelo largo negro y un listón morado; algunas siguen vivas y mutadas. El nudo piensa como un solo animal. Reglas:
+//  · mientras queden 3 o más ratas vivas amarradas, cubren el nudo con su cuerpo: le haces la mitad de daño;
+//  · una vez, a los cuatro turnos, si falta alguna, llega una rata suelta con comida, alimenta al nudo (lo cura) y se amarra;
+//  · su chillido de la peste avisa un turno antes, baja SAN y puede hacer sangrar;
+//  · si el nudo muere, las vivas quedan atadas a los cadáveres y mueren con él.
 PM.ENEMIGOS.rey_cuerpo = {
-  n: 'El rey', pv: 20, punteria: 0.85,
+  n: 'El nudo', pv: 20, punteria: 0.85,
   ataques: [
-    { anim: 'zarpazo', dano: [1, 3], peso: 3, txt: 'El rey le clava los dientes amarillos en el brazo.' },
-    { anim: 'alarido', dano: [4, 6], fuerte: true, san: 6, sangra: 0.4, carga: 'El rey se infla como un fuelle. Las ratas amarradas se quedan quietas. Va a chillar.', txt: 'Chillido de la peste: un chillido largo que hace sangrar los oídos.' },
+    { anim: 'zarpazo', dano: [1, 3], peso: 3, txt: 'El nudo entero se arrastra hacia Mateo. Docenas de dientes secos le muerden la pierna.' },
+    { anim: 'alarido', dano: [4, 6], fuerte: true, san: 6, sangra: 0.4, carga: 'El nudo se hincha. Las ratas muertas crujen. Todas las bocas se abren a la vez. Va a chillar.', txt: 'Chillido de la peste: veinticinco bocas, vivas y muertas, chillando al mismo tiempo.' },
   ],
 };
 PM.ENEMIGOS.rata_atada = {
@@ -120,32 +121,32 @@ PM.ENEMIGOS.rata_atada = {
 };
 PM.ENEMIGOS.rey_ratas = {
   n: 'El rey de las ratas', pv: 20, fondo: 'fondo_pasillo', grito: 'alarido', maxAtacantes: 2,
-  miembros: () => [{ n: 'El rey', tipo: 'rey_cuerpo', rol: 'rey' }, { n: 'Rata amarrada (1)', tipo: 'rata_atada' }, { n: 'Rata amarrada (2)', tipo: 'rata_atada' }, { n: 'Rata amarrada (3)', tipo: 'rata_atada' }, { n: 'Rata amarrada (4)', tipo: 'rata_atada' }],
+  miembros: () => [{ n: 'El nudo', tipo: 'rey_cuerpo', rol: 'rey' }, { n: 'Rata amarrada (1)', tipo: 'rata_atada' }, { n: 'Rata amarrada (2)', tipo: 'rata_atada' }, { n: 'Rata amarrada (3)', tipo: 'rata_atada' }, { n: 'Rata amarrada (4)', tipo: 'rata_atada' }],
   sprites: () => [
-    { sprite: 'rey_ratas', escala: 1.15, x: 320, y: 262 },
-    { sprite: 'rata_combate', escala: 0.72, x: 150, y: 270 },
-    { sprite: 'rata_combate', escala: 0.72, x: 490, y: 270, flip: true },
-    { sprite: 'rata_combate', escala: 0.62, x: 225, y: 240 },
-    { sprite: 'rata_combate', escala: 0.62, x: 415, y: 240, flip: true },
+    { sprite: 'rey_ratas', escala: 1.12, x: 320, y: 266 },
+    { sprite: 'rata_combate', escala: 0.7, x: 120, y: 272, ata: true },
+    { sprite: 'rata_combate', escala: 0.7, x: 520, y: 272, flip: true, ata: true },
+    { sprite: 'rata_combate', escala: 0.6, x: 150, y: 226, ata: true },
+    { sprite: 'rata_combate', escala: 0.6, x: 490, y: 226, flip: true, ata: true },
   ],
-  entrada: () => 'Del registro sale una bola de ratas que se mueve como un solo animal. Tienen las colas anudadas en el centro, pegadas con mugre, pelo y un listón morado. Encima del nudo, sentada como en un trono, una rata vieja del tamaño de un perro.',
+  entrada: () => 'Del registro sale arrastrándose una rueda de ratas. Veinte, treinta. Casi todas están muertas desde hace años: secas, cafés, con la piel pegada al hueso. Tienen las colas anudadas en el centro, pegadas con mugre, sangre, pelo largo y un listón morado. Algunas siguen vivas. El nudo entero se mueve como un solo animal.',
   primero: 0, huir: 0,
-  escuchar: ['Los oyes por dentro: no son cinco. Es uno solo, con cinco bocas. Piensan con la cabeza del viejo.', 'El viejo no puede caminar. Lo alimentan los demás. Siempre ha sido así.', 'Abajo hay algo más grande que el rey. El rey le tiene miedo.'],
+  escuchar: ['Los oyes por dentro: no son muchas. Es una sola cosa, con veinticinco bocas. Las muertas también piensan.', 'El nudo no puede caminar solo. Lo alimentan las que siguen vivas. Siempre ha sido así.', 'Abajo hay algo más grande que el nudo. El nudo le tiene miedo.'],
   aturdido: 'La luz de la veladora los encandila. El nudo entero se encoge, chillando.',
   derrota: ['El nudo de colas deja de retorcerse.', 'Huele a peste. A algo que lleva mucho tiempo muerto.'],
-  muerte: 'El rey de las ratas se quedó con su comida.',
+  muerte: 'El nudo se quedó con su comida.',
   reglas: {
     dano: async (ctx, blanco, d) => {
       const amarradas = ctx.M.filter(m => m.vivo && m.rol !== 'rey').length;
-      if (blanco.rol === 'rey' && amarradas >= 3) { await ctx.api.msg('Las ratas amarradas cubren al rey con sus cuerpos. El golpe pierde fuerza.'); return Math.ceil(d / 2); }
+      if (blanco.rol === 'rey' && amarradas >= 3) { await ctx.api.msg('Las ratas vivas cubren el nudo con sus cuerpos. El golpe pierde fuerza.'); return Math.ceil(d / 2); }
       return d;
     },
     muere: async (ctx, blanco) => {
       if (blanco.rol !== 'rey') return;
       await ctx.matar(blanco);
-      await ctx.api.msg('El rey se desploma sobre su trono de colas.');
+      await ctx.api.msg('El nudo se rompe con un crujido de huesos secos.');
       for (const m of ctx.M) if (m.vivo) await ctx.matar(m);
-      await ctx.api.msg('Las ratas amarradas a él dejan de moverse. Se quedan atadas a un cadáver.');
+      await ctx.api.msg('Las ratas que seguían vivas dejan de moverse. Se quedan atadas a sus muertas.');
     },
     alTurno: async ctx => {
       const { M, S, api } = ctx;
@@ -156,8 +157,8 @@ PM.ENEMIGOS.rey_ratas = {
       const m = muertas[0];
       m.vivo = true; m.pv = m.max; rey.pv = Math.min(rey.max, rey.pv + 4);
       await api.revivir(m.i); ctx.barra();
-      await api.msg('Por un hueco de la pared llega otra rata con algo en el hocico. Se lo mete al rey en la boca.', false);
-      await api.msg('Luego se amarra sola, con la cola, al nudo de las demás. El rey recupera fuerzas.');
+      await api.msg('Por un hueco de la pared llega otra rata con algo en el hocico. Lo mete entre las bocas secas del nudo.');
+      await api.msg('Luego se amarra sola, con la cola, a las demás. El nudo se hincha. Recupera fuerzas.');
     },
   },
 };

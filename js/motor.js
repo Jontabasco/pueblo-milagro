@@ -486,6 +486,17 @@ class Combate extends Phaser.Scene {
       return sp;
     });
     this.enemigo = this.grupo[0];
+    // colas que amarran a algunos enemigos al primero (el rey de las ratas)
+    this.cola = sp => {
+      if (sp.cuerda) sp.cuerda.destroy();
+      const c0 = this.grupo[0], g = this.add.graphics().setDepth(sp.depth - 0.01);
+      const x0 = sp.baseX, y0 = sp.baseY - 14, x1 = c0.baseX + (sp.baseX < c0.baseX ? -20 : 20), y1 = c0.baseY - 70;
+      const cx = (x0 + x1) / 2, cy = Math.max(y0, y1) + 28;
+      const curva = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(x0, y0), new Phaser.Math.Vector2(cx, cy), new Phaser.Math.Vector2(x1, y1));
+      g.lineStyle(5, 0x5a2a2a, 1); curva.draw(g); g.lineStyle(3, 0xc08080, 1); curva.draw(g);
+      sp.cuerda = g;
+    };
+    grupo.forEach((g, i) => { if (g.ata) this.cola(this.grupo[i]); });
     this.cameras.main.fadeIn(400);
     PM.audio.ambiente('combate');
     PM.musica('02_combate_criatura', 0.6);
@@ -614,6 +625,7 @@ class Combate extends Phaser.Scene {
       objetivo: i => { this.enemigo = this.grupo[i] || this.enemigo; },
       quitar: async i => {
         const sp = this.grupo[i]; if (!sp || sp.muerto) return; sp.muerto = true;
+        if (sp.cuerda) this.tweens.add({ targets: sp.cuerda, alpha: 0, duration: 500 });
         sp.setFrame(2); this.sfx('quejido', 0.6);
         await this.tw({ targets: sp, alpha: 0, y: sp.baseY + 16, angle: -12, duration: 650, ease: 'Sine.easeIn' });
       },
@@ -621,6 +633,7 @@ class Combate extends Phaser.Scene {
         const sp = this.grupo[i]; if (!sp) return; sp.muerto = false;
         sp.setFrame(0).setAngle(0).setY(sp.baseY + 30).setAlpha(0);
         await this.tw({ targets: sp, alpha: 1, y: sp.baseY, duration: 600, ease: 'Back.easeOut' });
+        if (sp.cuerda) { this.cola(sp); }
       },
       enemigoCae: async () => {
         this.ocupado = true;

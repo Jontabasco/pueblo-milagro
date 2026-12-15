@@ -635,7 +635,7 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
         c.musica(null, 0, true);
         await PM.pelear(c, 'rey_ratas', { huir: false });
         c.set('rey_ok');
-        await c.decir('El nudo de ratas se queda tirado junto al registro. Las colas están pegadas con pelo... pelo largo, negro. Y un listón morado.', L('mateo:miedo', 'Alguien las amarró.'));
+        await c.decir('La rueda de ratas se queda tirada junto al registro. Las colas están pegadas con pelo... pelo largo, negro. Y un listón morado.', 'Algunas de las ratas muertas tienen pulseritas de plástico blanco en el cuello. Como las de la foto de mamá.', L('mateo:miedo', 'Alguien las amarró.'));
         if (!f('rec_nido')) { await c.decir('Entre la mugre del nido hay cosas que las ratas se robaron de la cooperativa: envolturas, un gis, un rollo de vendas casi limpio y un refresco sin abrir.'); await PM.recoger(c, 'nido', 'vendas'); await PM.recoger(c, 'nido2', 'refresco'); }
       }
       await c.decir('Abajo, una escalerita de fierro baja a la oscuridad. Se oye agua.', 'Y la flauta. Cinco notas. Muy cerca.');

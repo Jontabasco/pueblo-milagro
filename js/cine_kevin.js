@@ -5,6 +5,7 @@ PM.CINE_KEVIN = ['agua', 'mano', 'sube', 'rostro'];
 PM.cargarCineKevin = esc => {
   for (const k of PM.CINE_KEVIN) esc.load.image('ck_' + k, `assets/cine/ck_${k}.png`);
   esc.load.image('fondo_cisterna', 'assets/cine/fondo_cisterna.png'); // fondo del combate de Kevin
+  esc.load.image('fondo_pasillo', 'assets/cine/fondo_pasillo.png');   // fondo de las peleas con ratas
 };
 
 PM.cineKevin = s => new Promise(fin => {

@@ -37,7 +37,7 @@ Object.assign(PM.DOCUMENTOS, {
   ],
   foto_dir: [
     'Una foto en un marco de la dirección: agosto del 2000. Mamá, con bata blanca y cubrebocas en el cuello, junto a una hielera. A su lado, el mayordomo, joven, sonriendo.\n\nEnfrente, una fila de niños con pulseritas blancas en la muñeca.',
-    'Al reverso, con la letra de mamá, como una lista de pendientes:\n\n"Cisterna:\n— El monte se cierra.\n— La escuela se vacía.\n— El pueblo no se toca."',
+    'Al reverso, con la letra de mamá, como una lista de pendientes:\n\n"Cisterna:\n— El monte se cierra.\n— La escuela se vacía.\n— El pueblo no se toca.\n— La compuerta, nunca."',
   ],
   libro: [
     'LEYENDAS DE PUEBLO MILAGRO\n(SEP, edición escolar, 1994)\n\nEstá abierto en "La señora de la mina": una mujer blanca, flaca, de brazos larguísimos, que baja de cabeza por las paredes de la mina y se lleva a los niños que se portan mal "para que el pueblo duerma tranquilo".',
@@ -76,7 +76,7 @@ PM.objetivo = () => {
     return 'Entrar al 6° A y buscar el libro de Gabriel.';
   }
   if (!f('registro_abierto')) return 'Mamá escribió: "donde el agua no corre y alguien cuenta los días". Ir a los baños de la planta baja.';
-  if (!f('cisterna_vacia')) return 'Bajar el agua de la cisterna con las válvulas.';
+  if (!f('cisterna_vacia')) return 'Vaciar la cisterna con las válvulas. Pistas: la foto de la dirección y la libreta del intendente. Revisa a dónde va cada tubo.';
   if (!f('cisterna_ok')) return 'Abrir la hielera de mamá.';
   return 'Salir de la escuela.';
 };
@@ -143,6 +143,11 @@ N.madrugada = async c => {
       const r = await c.elegir('¿Me meto por la ventanilla?', ['Sí, arrastrándome.', 'Todavía no.']);
       if (r) return;
       c.set('dentro_escuela');
+      if (!f('rec_coop')) {
+        await c.decir('Mateo se arrastra por debajo de la cortina. Adentro de la cooperativa, entre cajas vacías, quedan un pastelito aplastado y un refresco.');
+        await PM.recoger(c, 'coop', 'gansito'); await PM.recoger(c, 'coop2', 'refresco');
+        await c.decir(L('mateo', 'Por si acaso.'), '(Las curaciones se usan desde el menú de Cosas o en combate, con "Objeto". No se vuelven a encontrar.)');
+      }
       c.irA('escuela_pb', 'coop');
     } },
   );
@@ -314,6 +319,11 @@ PM.MAPAS.escuela_direccion = {
     { x: 196, y: 84, w: 48, h: 24, fn: c => c.decir('El reloj de la dirección está parado en las 3:15.', 'Mateo ve su celular: son las 3:15.', 'El segundero del reloj se mueve una vez. Y se vuelve a parar.') },
     { x: 466, y: 238, w: 52, h: 18, fn: c => c.decir('Una hielera vieja de vacunas, con una cruz roja. Vacía. Huele a alcohol.', 'Tiene escrito con plumón: "1 de 2".', L('mateo', '¿Y la otra?')) },
     { x: 56, y: 150, w: 90, h: 18, fn: c => c.decir('Carpetas de expedientes escolares, por año. Falta la del 2000.') },
+    { x: 536, y: 150, w: 50, h: 20, fn: async c => {
+      if (f('rec_dir_vendas')) return c.decir('La vitrina. Ya no queda nada en el botiquín.');
+      await c.decir('En la vitrina, junto a unos trofeos, un botiquín de lámina con la cruz despintada.');
+      await PM.recoger(c, 'dir_vendas', 'vendas'); await PM.recoger(c, 'dir_alcohol', 'alcohol');
+    } },
   ],
   alEntrar: async c => {
     if (f('dir_vista')) return;
@@ -341,10 +351,17 @@ PM.MAPAS.escuela_intendencia = {
   salidas: [{ x: 296, y: 350, w: 48, h: 10, a: 'escuela_pb', sp: 'intendencia' }],
   inter: [
     { x: 176, y: 86, w: 70, h: 24, fn: c => N.fusibles(c) },
+    { x: 380, y: 150, w: 40, h: 20, fn: async c => {
+      if (f('rec_int_vendas')) return c.decir('El estante. Cloro, trapos y botes de pintura secos.');
+      await c.decir('En el estante, entre botes de cloro, una caja de primeros auxilios del IMSS.');
+      await PM.recoger(c, 'int_vendas', 'vendas');
+    } },
     { x: 376, y: 82, w: 90, h: 22, fn: c => c.decir('Un tablero de llaves con etiquetas: "Baños", "Cooperativa", "Bodega", "Dirección"...', 'El gancho de "Cadena escalera" está vacío.', 'Y hay uno sin etiqueta, con un listón morado amarrado. También vacío.') },
     { x: 470, y: 226, w: 90, h: 20, fn: async c => {
       await c.decir('La mesa del intendente. Un termo de café, todavía tibio, y una libreta de rayas.');
-      await c.decir('En la libreta, con letra de molde:', '"CISTERNA (registro del baño de niños): la AMARILLA viene del monte. La ROJA es el desagüe. La AZUL sube al tinaco."', '"NUNCA abrir el registro. Órdenes de don Ramiro."');
+      await c.decir('En la libreta, con letra de molde:', '"CISTERNA (registro del baño de niños). Las ruedas las pintaron en el 2000 y las pintaron como quisieron: NO LE HAGAS CASO AL COLOR."',
+        '"La del monte siempre está tibia."', '"La del desagüe es mañosa: abre al revés, a la DERECHA, y se atora. Si se atora, regrésala tantito y vuelve a darle."',
+        '"NUNCA abrir el registro. Órdenes de don Ramiro."');
       c.set('vio_libreta');
     } },
   ],
@@ -633,9 +650,16 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
 }
 
 // ---------- La cisterna ----------
-const VAL = [['AMARILLA', 0xd0b030, 'Se mete a la pared de tierra, hacia el monte. De ahí viene el agua, y el olor.'],
-  ['ROJA', 0xb03020, 'Baja hacia una coladera grande, en el piso. El desagüe.'],
-  ['AZUL', 0x3060b0, 'Sube por el techo. Hacia el tinaco de la escuela.']];
+// Las válvulas: el color no sirve (las pintaron mal). Hay que revisar a dónde va cada tubo.
+// roja = entra agua del monte (tibia) · azul = desagüe (abre al revés y se atora) · amarilla = tinaco del pueblo
+// palanca con listón morado = compuerta del túnel (trampa) · manómetro: verde cuando ya no entra agua del monte
+const VAL = { amarilla: { x: 120, rol: 'pueblo' }, roja: { x: 250, rol: 'monte' }, azul: { x: 380, rol: 'desague' } };
+const TUBO = {
+  pueblo: 'El tubo sube derecho al techo. Allá arriba se oye gotear, como un tinaco.',
+  monte: 'El tubo se mete en la pared de piedra, hacia el túnel. Está tibio y vibra. Huele a tierra mojada.',
+  desague: 'El tubo baja hasta una coladera grande en el piso. Si pegas la oreja, se oye un hueco profundo, con eco.',
+};
+const vst = () => (PM.estado.flags.val2 = PM.estado.flags.val2 || { monte: 2, des: 0, atorada: false, aflojada: false });
 PM.MAPAS.escuela_cisterna = {
   w: 640, h: 400,
   dibujar: s => {
@@ -654,6 +678,9 @@ PM.MAPAS.escuela_cisterna = {
     // tuberías con sus válvulas
     ['valv_amarilla', 'valv_roja', 'valv_azul'].forEach((k, i) => es(s, k, 120 + i * 130, 92, -390));
     es(s, 'tunel', 590, 112, -390);
+    const pg = s.add.graphics().setDepth(-385); // manómetro y palanca de la compuerta
+    pg.fillStyle(0x3a3a36).fillCircle(470, 72, 11); pg.fillStyle(0xd8d4c4).fillCircle(470, 72, 8); pg.lineStyle(2, 0xb02020).lineBetween(470, 72, 476, 67);
+    pg.fillStyle(0x4a4a44).fillRect(530, 96, 10, 20); pg.fillStyle(0x6a6a62).fillRect(533, 76, 4, 22); pg.fillStyle(0x7a3aa0).fillRect(531, 82, 8, 4);
     es(s, 'escalerita', 48, 124, -380);
     // la hielera en la repisa del fondo
     s.hielera = s.add.graphics().setDepth(200);
@@ -674,9 +701,11 @@ PM.MAPAS.escuela_cisterna = {
       const r = await c.elegir('La escalerita sube al baño.', ['Subir.', 'Quedarme.']);
       if (!r) { if (f('cisterna_ok')) return N.salirCisterna(c); c.irA('escuela_bano', 'registro'); }
     } },
-    ...VAL.map(([nom, , txt], i) => ({ x: 100 + i * 130, y: 108, w: 40, h: 24, fn: c => N.valvula(c, i, nom, txt) })),
+    ...Object.entries(VAL).map(([nom, v]) => ({ x: v.x - 22, y: 108, w: 44, h: 24, fn: c => N.valvula(c, nom) })),
+    { x: 452, y: 108, w: 36, h: 24, fn: c => N.manometro(c) },
+    { x: 520, y: 128, w: 30, h: 24, fn: c => N.compuerta(c) },
     { x: 440, y: 206, w: 70, h: 22, si: () => f('cisterna_vacia') && !f('cisterna_ok'), fn: c => N.hielera(c) },
-    { x: 560, y: 128, w: 70, h: 22, fn: c => c.decir('La boca de un túnel. No lo hizo nadie de la escuela: las paredes son de piedra vieja, de mina.', 'Sube aire caliente. Huele a tierra mojada.') },
+    { x: 556, y: 128, w: 70, h: 22, fn: c => c.decir('La boca de un túnel. No lo hizo nadie de la escuela: las paredes son de piedra vieja, de mina.', 'Sube aire caliente. Huele a tierra mojada.') },
   ],
   alEntrar: async c => {
     if (f('cisterna_vista')) return;
@@ -685,38 +714,68 @@ PM.MAPAS.escuela_cisterna = {
       'Y de la boca de un túnel, al fondo, la flauta. Cinco notas. Luego nada.');
   },
 };
-N.valvula = async (c, i, nom, txt) => {
-  if (f('cisterna_vacia')) return c.decir(`La válvula ${nom.toLowerCase()}. Ya no hay que tocarla.`);
-  const st = PM.estado.flags.val || [1, 0, 1]; // amarilla abierta (entra agua del monte), roja cerrada, azul abierta
-  await c.decir(`La válvula ${nom.toLowerCase()}. ${txt}`, `Ahora está ${st[i] ? 'abierta' : 'cerrada'}.`);
-  const r = await c.elegir('¿La giro?', [st[i] ? 'Cerrarla.' : 'Abrirla.', 'Dejarla.']);
-  if (r) return;
-  st[i] = st[i] ? 0 : 1; c.sonido('puerta');
-  PM.estado.flags.val = st;
-  // la azul es la del pueblo: no se toca
-  if (i === 2) {
+N.valvula = async (c, nom) => {
+  if (f('cisterna_vacia')) return c.decir('La rueda ' + nom + '. Ya no hay que tocarla.');
+  const st = vst(), rol = VAL[nom].rol;
+  await c.decir(`Una rueda pintada de ${nom}, oxidada.`, TUBO[rol]);
+  const r = await c.elegir('¿Qué hago con la rueda?', ['Girarla a la izquierda.', 'Girarla a la derecha.', 'Dejarla.'], null);
+  if (r === 2) return;
+  c.sonido('puerta');
+  if (rol === 'pueblo') {
     c.sacudir(400, 0.005);
-    await c.decir('Las tuberías del techo truenan. Arriba, en toda la escuela, las llaves de agua escupen aire.', 'Pasos rápidos en el piso de arriba. Alguien corre hacia los baños.', 'Mateo regresa la válvula como estaba. Los pasos se detienen.');
-    st[2] = 1; PM.estado.flags.val = st;
+    await c.decir('Las tuberías del techo truenan. Arriba, en toda la escuela, las llaves de agua escupen aire.', 'Pasos rápidos en el piso de arriba. Alguien corre hacia los baños.', 'Mateo regresa la rueda como estaba. Los pasos se detienen.');
     PM.estado.san = Math.max(0, PM.san() - 3);
     return;
   }
-  // abrir el desagüe con el agua del monte entrando: el agua no baja y algo se acerca
-  if (st[1] && st[0]) {
-    c.sonido('latido');
-    await c.decir('El desagüe traga agua, pero del túnel entra más. El nivel no baja.', 'Algo grande se mueve debajo del agua. Pasa junto a las piernas de Mateo.');
-    PM.estado.san = Math.max(0, PM.san() - 4);
-    st[1] = 0; PM.estado.flags.val = st;
-    await c.decir('Mateo cierra el desagüe de golpe. El agua se queda quieta.');
-    return;
+  if (rol === 'monte') {
+    if (r === 0) {
+      if (st.monte >= 2) return c.decir('No gira más para ese lado: ya está abierta del todo.');
+      st.monte++; return c.decir('Gira media vuelta. Del túnel entra más agua, con un ruido de garganta.');
+    }
+    if (st.monte <= 0) return c.decir('Ya no gira. Está cerrada.');
+    st.monte--;
+    return c.decir(st.monte ? 'Gira media vuelta. El tubo vibra menos.' : 'Otra media vuelta y ya no gira: cerrada. El tubo se queda quieto. Ya no entra agua del túnel.');
   }
-  if (!st[0] && st[1] && st[2]) {
+  // desagüe: abre a la derecha, se atora la primera vez
+  if (r === 1) {
+    if (!st.aflojada) { st.atorada = true; return c.decir('No gira. Está atorada.', 'Mateo empuja con todo su peso. Nada.'); }
+    if (st.des >= 2) return c.decir('Ya está abierta del todo.');
+    st.des++;
+    if (st.des < 2) return c.decir('Gira media vuelta. Se oye un gorgoteo abajo, en la coladera.');
+    // abierta del todo: si todavía entra agua del monte, el agua no baja y algo se acerca
+    if (st.monte > 0) {
+      c.sonido('latido');
+      await c.decir('El desagüe traga agua... pero del túnel entra más. El nivel no baja.', 'Algo grande pasa nadando junto a las piernas de Mateo. Lo roza. Está frío.');
+      PM.estado.pv = Math.max(1, PM.vida() - 3); PM.estado.san = Math.max(0, PM.san() - 4);
+      st.des = 0; st.aflojada = false; st.atorada = false;
+      return c.decir('Mateo cierra el desagüe de golpe, a la izquierda, hasta que se vuelve a atorar. El agua se queda quieta.');
+    }
     c.set('cisterna_vacia');
     const s = c.escena;
-    await new Promise(r => s.tweens.add({ targets: s.agua, y: 330, alpha: 0.5, duration: 2500, onComplete: r }));
+    await new Promise(r2 => s.tweens.add({ targets: s.agua, y: 330, alpha: 0.5, duration: 2500, onComplete: r2 }));
     await c.decir('El agua baja por la coladera con un ruido de garganta.', 'La repisa del fondo queda libre. La hielera está ahí, cubierta de lodo.', L('mateo', '"El monte se cierra. La escuela se vacía. El pueblo no se toca."'));
     PM.guardar();
+    return;
   }
+  if (st.atorada && !st.aflojada) { st.aflojada = true; st.atorada = false; return c.decir('Cede tantito hacia atrás. Algo se zafó adentro, con un clac.'); }
+  if (st.des > 0) { st.des--; return c.decir('Gira media vuelta para atrás.'); }
+  return c.decir('No gira para ese lado.');
+};
+N.manometro = async c => {
+  const st = vst();
+  const t = f('cisterna_vacia') || st.monte === 0 ? 'en VERDE. Quieta.' : st.monte === 1 ? 'en AMARILLO. Tiembla.' : 'en ROJO, temblando como si fuera a reventar.';
+  await c.decir('Un manómetro viejo, con el vidrio estrellado. La aguja está ' + t, 'Abajo tiene una etiqueta de cinta: "NO ABRIR EL DESAGÜE SI NO ESTÁ EN VERDE".');
+};
+N.compuerta = async c => {
+  if (f('cisterna_vacia')) return c.decir('La palanca de la compuerta, con el listón morado. Mejor ni tocarla.');
+  await c.decir('Junto al túnel hay una palanca de fierro con un listón morado amarrado.', 'Una placa de lámina dice: "COMPUERTA. NO ABRIR."');
+  const r = await c.elegir('¿La jalo?', ['Jalarla.', 'Dejarla.'], null);
+  if (r) return;
+  c.sonido('susto'); c.sacudir(900, 0.012);
+  await c.decir('La compuerta se abre con un golpe. Del túnel entra agua negra a borbotones.', 'Algo jala a Mateo del tobillo, hacia el túnel. Patalea. Se suelta.', 'Logra agarrarse de la escalerita. Cuando el agua se calma, la compuerta se ha vuelto a cerrar sola.');
+  PM.estado.pv = Math.max(1, PM.vida() - 5); PM.estado.san = Math.max(0, PM.san() - 6);
+  PM.estado.flags.val2 = { monte: 2, des: 0, atorada: false, aflojada: false };
+  await c.decir(L('mateo:miedo', 'Las ruedas... todas volvieron a como estaban.'));
 };
 N.hielera = async c => {
   await c.decir('La hielera de vacunas. "2 de 2". Tiene un candado chiquito.');
@@ -775,13 +834,14 @@ N.final = async c => {
 
 // ---------- Kevin, en combate ----------
 PM.ENEMIGOS.kevin = {
-  n: 'Kevin', pv: 40, sprite: 'kevin_combate', escala: 1, grito: 'alarido', fondo: 'fondo_cisterna',
+  n: 'Kevin', pv: 44, sprite: 'kevin_combate', escala: 1, grito: 'alarido', fondo: 'fondo_cisterna',
   entrada: 'Kevin se levanta del agua. Tiene el pecho abierto: las costillas le salen como dedos. Le cuelgan bultos blancos de los hombros. La sudadera gris está empapada de sangre.',
   ataques: [
-    { anim: 'zarpazo', dano: [5, 8], txt: 'Le tira un manotazo con esos brazos larguísimos.' },
-    { anim: 'alarido', dano: [2, 4], san: 6, txt: 'Grita. No es un grito de monstruo: es el de un muchacho que tiene mucho miedo.' },
-    { anim: 'agarre', dano: [6, 9], peso: 0.5, txt: 'Lo agarra de la chamarra y lo hunde en el agua.' },
+    { anim: 'zarpazo', dano: [4, 7], peso: 2, sangra: 0.3, txt: 'Le tira un manotazo con esos brazos larguísimos. Las uñas le abren el brazo.' },
+    { anim: 'alarido', dano: [2, 3], san: 6, txt: 'Grita. No es un grito de monstruo: es el de un muchacho que tiene mucho miedo.' },
+    { anim: 'agarre', dano: [9, 12], fuerte: true, carga: 'Kevin se hunde en el agua hasta los hombros. Te mira con el ojo que todavía es suyo. Va a lanzarse.', txt: 'Lo agarra de la chamarra y lo hunde en el agua.' },
   ],
+  punteria: 0.85, muerte: 'El agua de la cisterna se quedó quieta.',
   escuchar: [
     'Lo oyes por dentro: "...no hay señal... arriba de la loma sí agarra..."',
     '"...mamá... ya me vieron... me vieron, mamá..."',

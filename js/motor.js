@@ -397,6 +397,9 @@ class Mundo extends Phaser.Scene {
       if (visto) { P.activa = false; this.evento(c => P.alVer(c)); return; }
     }
 
+    // supervivencia: sangrado y encuentros al azar
+    if (PM.tick) { PM.tick(this, dt); if (this.bloqueado) return; }
+
     // ¿Hay algo para examinar?
     const objetivo = this.buscarInteraccion();
     if (objetivo) {
@@ -450,7 +453,7 @@ class Mundo extends Phaser.Scene {
     rt.setVisible(true).clear().fill(L.color ?? 0x060914, L.a);
     const borrar = (x, y, r) => { this.pincel.setScale(r / 64); rt.erase(this.pincel, x - ox, y - oy); };
     for (const [x, y, r] of L.luces || []) if (x - ox > -r && x - ox < VW + r && y - oy > -r && y - oy < VH + r) borrar(x, y, r);
-    if (this.jug && L.r) borrar(this.jug.x, this.jug.y - 18, L.r);
+    if (this.jug && L.r) borrar(this.jug.x, this.jug.y - 18, PM.radioLuz ? PM.radioLuz(L.r) : L.r);
     for (const a of this.actores) if (a.brilla && !a.muerto) borrar(a.x, a.y - 14, a.brilla);
   }
 }

@@ -164,6 +164,8 @@ function pintarMenu() {
   $('mNombre').textContent = o ? o.n : 'Cosas';
   $('mDesc').textContent = o ? o.d : 'Elige un objeto para verlo de cerca.';
   $('mLeer').hidden = !(o && o.leer);
+  $('mUsar').hidden = !(o && o.usar);
+  if (o && o.usar) $('mUsar').textContent = o.usarTxt ? o.usarTxt() : 'Usar';
   $('mObjetivo').textContent = (PM.objetivo ? PM.objetivo() : '') + (PM.vida ? `  ·  Vida ${PM.vida()}/${PM.PV_MAX}` : '');
   const ps = (PM.estado.pistas || []).map(k => PM.PISTAS[k]).filter(Boolean);
   $('mPistasT').textContent = ps.length ? 'Diario de Mateo' : '';
@@ -191,6 +193,12 @@ $('mLeer').addEventListener('click', async () => {
   if (o.leer === 'foto') PM.estado.flags.pista_foto = true;
 });
 $('mCerrar').addEventListener('click', cerrarMenu);
+$('mUsar').addEventListener('click', () => {
+  const o = PM.OBJETOS[menuSel]; if (!o || !o.usar) return;
+  toast(o.usar());
+  if (!PM.estado.items.includes(menuSel)) menuSel = PM.estado.items[0] || null;
+  pintarMenu();
+});
 // volver a la pantalla de título desde el menú de cosas
 $('mTitulo').addEventListener('click', async ev => {
   ev.stopPropagation();

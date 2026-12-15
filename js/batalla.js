@@ -196,7 +196,7 @@ PM.pelear = async (c, clave, op = {}) => {
   const antes = JSON.parse(JSON.stringify(PM.estado));
   for (;;) {
     const grupo = E.sprites ? E.sprites(op) : null;
-    const r = await c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, fondo: E.fondo, grito: E.grito, grupo, guion: PM.batalla(clave, op) });
+    const r = await c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, fondo: op.fondo || (PM.FONDO_MAPA && PM.FONDO_MAPA[PM.estado.mapa]) || E.fondo, grito: E.grito, grupo, guion: PM.batalla(clave, op) });
     if (r !== 'perdido' || op.perderSigue) return r;
     await c.negro(true, 900);
     await c.tarjeta('Mateo no se levantó', E.muerte || '', 2400, false);

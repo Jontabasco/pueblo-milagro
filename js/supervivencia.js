@@ -163,6 +163,8 @@ PM.ENEMIGOS.rey_ratas = {
   },
 };
 // zonas: probabilidad por paso, máximo de encuentros por zona en toda la noche
+// fondo de combate según el lugar
+PM.FONDO_MAPA = { escuela_bano: 'fondo_bano', escuela_cisterna: 'fondo_cisterna', escuela_pb: 'fondo_pasillo', escuela_p1: 'fondo_pasillo', escuela_intendencia: 'fondo_pasillo' };
 PM.ZONAS_RATAS = {
   escuela_pb: { tasa: 0.6, max: 1 },
   escuela_intendencia: { tasa: 1.2, max: 1 },

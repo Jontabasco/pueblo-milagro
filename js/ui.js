@@ -281,6 +281,13 @@ const combate = {
     $('cEnemigo').hidden = false; $('eNombre').textContent = nombre;
     $('eBarra').style.width = Math.max(0, pv / max * 100) + '%';
   },
+  // varios enemigos: una fila por cada uno (los muertos se tachan)
+  enemigos(lista) {
+    const el = $('cEnemigo'); el.hidden = false;
+    if (lista.length === 1) { el.classList.remove('varios'); el.innerHTML = `<div id="eNombre">${esc(lista[0].n)}</div><div id="eBarraFondo"><div id="eBarra" style="width:${Math.max(0, lista[0].pv / lista[0].max * 100)}%"></div></div>`; return; }
+    el.classList.add('varios');
+    el.innerHTML = lista.map(m => `<div class="eFila${m.vivo ? '' : ' muerto'}"><span>${esc(m.n)}</span><div class="eBF"><div class="eB" style="width:${Math.max(0, m.pv / m.max * 100)}%"></div></div></div>`).join('');
+  },
   estado(nombre, pv, max) {
     $('cNombre').textContent = nombre;
     $('cPV').textContent = `PV ${pv} / ${max}`;

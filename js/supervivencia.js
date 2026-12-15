@@ -70,22 +70,96 @@ PM.radioLuz = r => {
 };
 
 // ---------- Ratas mutantes ----------
-PM.ENEMIGOS.ratas = {
-  n: 'Ratas', pv: 14, sprite: 'ratas_combate', escala: 1.15, grito: 'grito_ataque', fondo: 'fondo_pasillo',
-  entrada: 'Del hueco de la pared salen tres ratas del tamaño de un gato. No tienen pelo. Les salen bultos blancos del lomo.',
-  emboscada: '¡Una se le sube por la pierna antes de que pueda reaccionar!',
+// Encuentros de 1 a 3 ratas; se elige a cuál atacar y la que muere desaparece.
+PM.ENEMIGOS.rata = {
+  n: 'Rata', pv: 8, punteria: 0.75, esquiva: 0.15, falla: 'La rata se escurre. El golpe da en el piso.',
+  muerte1: '{n} chilla, patalea y se queda tiesa.',
   ataques: [
-    { anim: 'zarpazo', dano: [2, 4], peso: 2, sangra: 0.35, txt: 'Una le muerde el tobillo y no lo suelta.' },
-    { anim: 'agarre', dano: [3, 5], txt: 'Se le suben por las piernas, todas al mismo tiempo.' },
-    { anim: 'alarido', dano: [1, 2], san: 3, txt: 'Chillan. Suena como un niño riéndose.' },
+    { anim: 'zarpazo', dano: [1, 3], peso: 2, sangra: 0.3, txt: '{n} le muerde el tobillo y no lo suelta.' },
+    { anim: 'zarpazo', dano: [2, 3], txt: '{n} se le sube por la pierna y lo rasguña.' },
+    { anim: 'alarido', dano: [0, 1], san: 2, txt: '{n} chilla. Suena como un niño riéndose.' },
   ],
-  punteria: 0.8, esquiva: 0.15, primero: 0.3, huir: 0.7,
-  falla: 'La rata se escurre. El golpe da en el piso.',
-  escuchar: ['Las oyes por dentro: tienen hambre. Mucha. Algo les come la espalda.', 'Debajo de la escuela hay algo que las llama. Están huyendo de ahí.', 'Sabes cuál de las tres es la que manda.'],
-  estados: ['Siguen chillando.', 'Una ya no se mueve. Las otras dos dudan.', 'Queda una, cojeando.'],
-  aturdido: 'Las ratas no soportan la luz de la veladora. Se esconden detrás de las otras.',
-  derrota: ['Las ratas que quedan se meten corriendo por un hueco de la pared.'],
+};
+const NOMBRES_RATAS = { 1: ['Rata'], 2: ['Rata grande', 'Rata tuerta'], 3: ['Rata grande', 'Rata tuerta', 'Rata flaca'] };
+const POS_RATAS = { 1: [320], 2: [230, 410], 3: [170, 320, 470] };
+PM.ENEMIGOS.ratas = {
+  n: 'Ratas', pv: 8, fondo: 'fondo_pasillo', grito: 'grito_ataque',
+  miembros: op => NOMBRES_RATAS[op.cantidad || 1].map(n => ({ n, tipo: 'rata' })),
+  sprites: op => POS_RATAS[op.cantidad || 1].map((x, i) => ({ sprite: 'rata_combate', escala: 0.9, x, y: 262 - (i % 2) * 6, flip: i % 2 === 1 })),
+  entrada: M => M.length === 1 ? 'Del hueco de la pared sale una rata del tamaño de un gato. No tiene pelo. Le salen bultos blancos del lomo.'
+    : M.length === 2 ? 'Del hueco de la pared salen dos ratas del tamaño de un gato. No tienen pelo. Le enseñan los dientes.'
+    : 'Del hueco de la pared salen tres ratas del tamaño de un gato. No tienen pelo. Les salen bultos blancos del lomo.',
+  emboscada: '¡Una se le sube por la pierna antes de que pueda reaccionar!',
+  primero: 0.3, huir: 0.7,
+  escuchar: ['Las oyes por dentro: tienen hambre. Mucha. Algo les come la espalda.', 'Debajo de la escuela hay algo que las llama. Están huyendo de ahí.', 'Sabes cuál de ellas es la que manda: la más grande.'],
+  aturdido: 'Las ratas no soportan la luz de la veladora. Se esconden unas detrás de otras.',
+  derrota: ['Ya no se mueve nada. Solo se oye gotear la llave del baño.'],
   muerte: 'Las ratas no dejaron de morder.',
+};
+
+// ---------- Mini jefe: el rey de las ratas ----------
+// Basado en el "rey de las ratas" real (Rattenkönig, registrado desde 1564): ratas con las colas anudadas y pegadas
+// (con pelo, mugre o sangre), que según Conrad Gesner (1551) eran "una rata vieja que se vuelve poderosa y a la que sus
+// crías alimentan", sentada en un trono de colas. En el folclor era un mal presagio, anuncio de peste.
+// Aquí: el rey (una rata vieja enorme) sobre el nudo de colas, con cuatro ratas amarradas. Reglas:
+//  · mientras queden 3 o más ratas amarradas, cubren al rey con su cuerpo: le haces la mitad de daño;
+//  · cada cuatro turnos (una sola vez), si falta alguna, llega una rata suelta a darle de comer al rey (lo cura) y se amarra al nudo;
+//  · su chillido de la peste avisa un turno antes y puede hacer sangrar;
+//  · si muere el rey, las amarradas se quedan quietas: atadas a un cadáver.
+PM.ENEMIGOS.rey_cuerpo = {
+  n: 'El rey', pv: 20, punteria: 0.85,
+  ataques: [
+    { anim: 'zarpazo', dano: [1, 3], peso: 3, txt: 'El rey le clava los dientes amarillos en el brazo.' },
+    { anim: 'alarido', dano: [4, 6], fuerte: true, san: 6, sangra: 0.4, carga: 'El rey se infla como un fuelle. Las ratas amarradas se quedan quietas. Va a chillar.', txt: 'Chillido de la peste: un chillido largo que hace sangrar los oídos.' },
+  ],
+};
+PM.ENEMIGOS.rata_atada = {
+  n: 'Rata amarrada', pv: 4, punteria: 0.5,
+  muerte1: '{n} se queda colgando de su cola.',
+  ataques: [{ anim: 'zarpazo', dano: [1, 1], sangra: 0.15, txt: '{n} estira el cuello y le alcanza la pierna.' }],
+};
+PM.ENEMIGOS.rey_ratas = {
+  n: 'El rey de las ratas', pv: 20, fondo: 'fondo_pasillo', grito: 'alarido', maxAtacantes: 2,
+  miembros: () => [{ n: 'El rey', tipo: 'rey_cuerpo', rol: 'rey' }, { n: 'Rata amarrada (1)', tipo: 'rata_atada' }, { n: 'Rata amarrada (2)', tipo: 'rata_atada' }, { n: 'Rata amarrada (3)', tipo: 'rata_atada' }, { n: 'Rata amarrada (4)', tipo: 'rata_atada' }],
+  sprites: () => [
+    { sprite: 'rey_ratas', escala: 1.15, x: 320, y: 262 },
+    { sprite: 'rata_combate', escala: 0.72, x: 150, y: 270 },
+    { sprite: 'rata_combate', escala: 0.72, x: 490, y: 270, flip: true },
+    { sprite: 'rata_combate', escala: 0.62, x: 225, y: 240 },
+    { sprite: 'rata_combate', escala: 0.62, x: 415, y: 240, flip: true },
+  ],
+  entrada: () => 'Del registro sale una bola de ratas que se mueve como un solo animal. Tienen las colas anudadas en el centro, pegadas con mugre, pelo y un listón morado. Encima del nudo, sentada como en un trono, una rata vieja del tamaño de un perro.',
+  primero: 0, huir: 0,
+  escuchar: ['Los oyes por dentro: no son cinco. Es uno solo, con cinco bocas. Piensan con la cabeza del viejo.', 'El viejo no puede caminar. Lo alimentan los demás. Siempre ha sido así.', 'Abajo hay algo más grande que el rey. El rey le tiene miedo.'],
+  aturdido: 'La luz de la veladora los encandila. El nudo entero se encoge, chillando.',
+  derrota: ['El nudo de colas deja de retorcerse.', 'Huele a peste. A algo que lleva mucho tiempo muerto.'],
+  muerte: 'El rey de las ratas se quedó con su comida.',
+  reglas: {
+    dano: async (ctx, blanco, d) => {
+      const amarradas = ctx.M.filter(m => m.vivo && m.rol !== 'rey').length;
+      if (blanco.rol === 'rey' && amarradas >= 3) { await ctx.api.msg('Las ratas amarradas cubren al rey con sus cuerpos. El golpe pierde fuerza.'); return Math.ceil(d / 2); }
+      return d;
+    },
+    muere: async (ctx, blanco) => {
+      if (blanco.rol !== 'rey') return;
+      await ctx.matar(blanco);
+      await ctx.api.msg('El rey se desploma sobre su trono de colas.');
+      for (const m of ctx.M) if (m.vivo) await ctx.matar(m);
+      await ctx.api.msg('Las ratas amarradas a él dejan de moverse. Se quedan atadas a un cadáver.');
+    },
+    alTurno: async ctx => {
+      const { M, S, api } = ctx;
+      const rey = M.find(m => m.rol === 'rey');
+      const muertas = M.filter(m => !m.vivo && m.rol !== 'rey');
+      if (!rey?.vivo || !muertas.length || S.comidas >= 1 || S.turno % 4) return;
+      S.comidas++;
+      const m = muertas[0];
+      m.vivo = true; m.pv = m.max; rey.pv = Math.min(rey.max, rey.pv + 4);
+      await api.revivir(m.i); ctx.barra();
+      await api.msg('Por un hueco de la pared llega otra rata con algo en el hocico. Se lo mete al rey en la boca.', false);
+      await api.msg('Luego se amarra sola, con la cola, al nudo de las demás. El rey recupera fuerzas.');
+    },
+  },
 };
 // zonas: probabilidad por paso, máximo de encuentros por zona en toda la noche
 PM.ZONAS_RATAS = {
@@ -130,7 +204,8 @@ PM.tick = (s, dt) => {
     PM.estado.ratas[PM.estado.mapa] = hechas + 1;
     s.evento(async c => {
       c.sonido('susto');
-      const r = await PM.pelear(c, 'ratas');
+      const q = Math.random(), cantidad = q < 0.45 ? 1 : q < 0.8 ? 2 : 3;
+      const r = await PM.pelear(c, 'ratas', { cantidad });
       if (r === 'huyo') await c.decir('Mateo se aleja corriendo. Los chillidos se quedan atrás.');
     });
   }

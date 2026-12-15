@@ -473,29 +473,38 @@ class Combate extends Phaser.Scene {
   }
   tw(cfg) { return new Promise(r => this.tweens.add({ ...cfg, onComplete: r })); }
   create() {
-    const E = this.esc = this.d.cfg.escala || 1;
+    this.esc = this.d.cfg.escala || 1;
     this.add.image(0, 0, this.d.cfg.fondo && this.textures.exists(this.d.cfg.fondo) ? this.d.cfg.fondo : 'fondo_combate').setOrigin(0);
-    this.sombra = this.add.ellipse(320, 262, 170, 18, 0x000000, 0.45);
-    this.enemigo = this.add.sprite(320, 262, this.d.cfg.enemigo || 'criatura_combate', 0).setOrigin(0.5, 1).setDepth(10).setScale(this.d.cfg.escala || 1);
-    if (this.d.cfg.tinte) this.enemigo.setTint(this.d.cfg.tinte);
+    // uno o varios enemigos (grupo: [{ sprite, escala, x, y, flip, tinte }])
+    const grupo = this.d.cfg.grupo || [{ sprite: this.d.cfg.enemigo || 'criatura_combate', escala: this.esc, x: 320, tinte: this.d.cfg.tinte }];
+    this.sombra = this.add.ellipse(320, 262, grupo.length > 1 ? 420 : 170, 18, 0x000000, 0.45);
+    this.grupo = grupo.map((g, i) => {
+      const sp = this.add.sprite(g.x ?? 320, g.y ?? 262, g.sprite, 0).setOrigin(0.5, 1).setDepth(10 + (g.y ?? 262) / 100).setScale(g.escala ?? 1);
+      sp.baseX = g.x ?? 320; sp.baseY = g.y ?? 262; sp.esc = g.escala ?? 1; sp.idx = i;
+      if (g.flip) sp.setFlipX(true);
+      if (g.tinte) sp.setTint(g.tinte);
+      return sp;
+    });
+    this.enemigo = this.grupo[0];
     this.cameras.main.fadeIn(400);
     PM.audio.ambiente('combate');
     PM.musica('02_combate_criatura', 0.6);
     // entrada: se levanta del lodo con un alarido
-    this.enemigo.setAlpha(0).setY(300).setScale(0.9 * E, 0.7 * E);
+    for (const sp of this.grupo) sp.setAlpha(0).setY(sp.baseY + 38).setScale(0.9 * sp.esc, 0.7 * sp.esc);
     this.time.delayedCall(250, () => {
       this.sfx(this.d.cfg.grito || 'alarido', 0.85);
-      this.tweens.add({ targets: this.enemigo, alpha: 1, y: 262, scaleX: 1 * E, scaleY: 1 * E, duration: 700, ease: 'Back.easeOut' });
+      for (const sp of this.grupo) this.tweens.add({ targets: sp, alpha: 1, y: sp.baseY, scaleX: sp.esc, scaleY: sp.esc, duration: 700, ease: 'Back.easeOut', delay: sp.idx * 90 });
       this.cameras.main.shake(1400, 0.006);
       this.destello(0x5a0a0a, 0.35, 900);
     });
     // respiración irregular y espasmos de dolor
-    this.time.delayedCall(1300, () => this.tweens.add({ targets: this.enemigo, scaleY: 1.03 * E, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
+    this.time.delayedCall(1300, () => { if (this.grupo.length === 1) this.tweens.add({ targets: this.enemigo, scaleY: 1.03 * this.enemigo.esc, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
     const espasmo = () => {
-      if (!this.ocupado) {
-        const dx = Phaser.Math.Between(-4, 4);
-        this.tweens.add({ targets: this.enemigo, x: 320 + dx, angle: Phaser.Math.Between(-3, 3), duration: 60, yoyo: true, repeat: 2,
-          onComplete: () => { if (!this.ocupado) this.enemigo.setX(this.baseX ?? 320).setAngle(0); } });
+      const vivos = this.grupo.filter(sp => !sp.muerto);
+      if (!this.ocupado && vivos.length) {
+        const sp = Phaser.Utils.Array.GetRandom(vivos), dx = Phaser.Math.Between(-4, 4);
+        this.tweens.add({ targets: sp, x: sp.baseX + dx, angle: Phaser.Math.Between(-3, 3), duration: 60, yoyo: true, repeat: 2,
+          onComplete: () => { if (!this.ocupado) sp.setX(sp === this.grupo[0] && this.baseX != null ? this.baseX : sp.baseX).setAngle(0); } });
       }
       this.time.delayedCall(Phaser.Math.Between(1400, 3200), espasmo);
     };
@@ -506,10 +515,10 @@ class Combate extends Phaser.Scene {
     const ANIM = {
       // zarpazo: se encoge, se lanza contra la cámara y deja tres rasguños en la pantalla
       zarpazo: async () => {
-        await this.tw({ targets: this.enemigo, y: 250, scaleX: 0.94 * E, scaleY: 0.9 * E, duration: 260, ease: 'Quad.easeOut' });
+        await this.tw({ targets: this.enemigo, y: 250, scaleX: 0.94 * this.enemigo.esc, scaleY: 0.9 * this.enemigo.esc, duration: 260, ease: 'Quad.easeOut' });
         this.sfx('grito_ataque');
         this.enemigo.setFrame(1);
-        await this.tw({ targets: this.enemigo, y: 282, scaleX: 1.5 * E, scaleY: 1.5 * E, duration: 140, ease: 'Quad.easeIn' });
+        await this.tw({ targets: this.enemigo, y: 282, scaleX: 1.5 * this.enemigo.esc, scaleY: 1.5 * this.enemigo.esc, duration: 140, ease: 'Quad.easeIn' });
         // rasguños: tres cortes curvos que se adelgazan en las puntas
         const g = this.add.graphics().setDepth(40);
         const corte = (x0, y0, x1, y1, curva, ancho, color, alfa) => {
@@ -528,18 +537,18 @@ class Combate extends Phaser.Scene {
           });
         });
         this.time.delayedCall(160, () => this.tweens.add({ targets: g, alpha: 0, duration: 500, onComplete: () => g.destroy() }));
-        await this.tw({ targets: this.enemigo, y: 262, scaleX: 1 * E, scaleY: 1 * E, duration: 320, ease: 'Quad.easeOut', delay: 120 });
+        await this.tw({ targets: this.enemigo, y: this.enemigo.baseY, scaleX: 1 * this.enemigo.esc, scaleY: 1 * this.enemigo.esc, duration: 320, ease: 'Quad.easeOut', delay: 120 });
         this.enemigo.setFrame(0);
       },
       // alarido: se yergue y grita; ondas que salen de su cabeza y la pantalla vibra
       alarido: async () => {
         this.enemigo.setFrame(1);
-        await this.tw({ targets: this.enemigo, y: 236, scaleX: 1.08 * E, scaleY: 1.12 * E, duration: 380, ease: 'Sine.easeOut' });
+        await this.tw({ targets: this.enemigo, y: 236, scaleX: 1.08 * this.enemigo.esc, scaleY: 1.12 * this.enemigo.esc, duration: 380, ease: 'Sine.easeOut' });
         this.sfx('alarido');
-        const tiembla = this.tweens.add({ targets: this.enemigo, x: { from: 316, to: 324 }, duration: 40, yoyo: true, repeat: 30 });
+        const tiembla = this.tweens.add({ targets: this.enemigo, x: { from: this.enemigo.baseX - 4, to: this.enemigo.baseX + 4 }, duration: 40, yoyo: true, repeat: 30 });
         for (let k = 0; k < 6; k++) {
           this.time.delayedCall(k * 220, () => {
-            const o = this.add.circle(320, 175, 20, 0x000000, 0).setStrokeStyle(4, 0xd8c8b8, 0.8).setDepth(30);
+            const o = this.add.circle(this.enemigo.baseX, this.enemigo.baseY - 87, 20, 0x000000, 0).setStrokeStyle(4, 0xd8c8b8, 0.8).setDepth(30);
             this.tweens.add({ targets: o, scale: 9, alpha: 0, duration: 900, ease: 'Quad.easeOut', onComplete: () => o.destroy() });
           });
         }
@@ -547,8 +556,8 @@ class Combate extends Phaser.Scene {
         this.tweens.add({ targets: this.cameras.main, zoom: 1.06, duration: 110, yoyo: true, repeat: 5 });
         for (let k = 0; k < 4; k++) this.time.delayedCall(k * 300, () => this.destello(k % 2 ? 0x000000 : 0x6a0c0c, 0.35, 220));
         await dormir(1500);
-        tiembla.stop(); this.enemigo.setX(320);
-        await this.tw({ targets: this.enemigo, y: 262, scaleX: 1 * E, scaleY: 1 * E, duration: 400 });
+        tiembla.stop(); this.enemigo.setX(this.enemigo.baseX);
+        await this.tw({ targets: this.enemigo, y: this.enemigo.baseY, scaleX: 1 * this.enemigo.esc, scaleY: 1 * this.enemigo.esc, duration: 400 });
         this.enemigo.setFrame(0);
       },
       // agarre: se arrastra hasta llenar la pantalla mientras todo se oscurece
@@ -556,14 +565,14 @@ class Combate extends Phaser.Scene {
         const negro = this.add.rectangle(0, 0, VW, VH, 0x000000, 0).setOrigin(0).setDepth(20);
         this.tweens.add({ targets: negro, fillAlpha: 0.55, duration: 1200 });
         PM.audio.latido();
-        await this.tw({ targets: this.enemigo, y: 300, scaleX: 1.3 * E, scaleY: 1.3 * E, duration: 700, ease: 'Sine.easeIn' });
+        await this.tw({ targets: this.enemigo, y: 300, scaleX: 1.3 * this.enemigo.esc, scaleY: 1.3 * this.enemigo.esc, duration: 700, ease: 'Sine.easeIn' });
         PM.audio.latido();
         this.enemigo.setFrame(1).setDepth(25);
         this.sfx('grito_ataque');
-        await this.tw({ targets: this.enemigo, y: 292, scaleX: 2.1 * E, scaleY: 2.1 * E, duration: 260, ease: 'Quad.easeIn' });
+        await this.tw({ targets: this.enemigo, y: 292, scaleX: 2.1 * this.enemigo.esc, scaleY: 2.1 * this.enemigo.esc, duration: 260, ease: 'Quad.easeIn' });
         this.destello(0x8a0a0a, 0.5, 260);
         await dormir(200);
-        this.enemigo.setFrame(0).setDepth(10).setScale(E).setY(262);
+        this.enemigo.setFrame(0).setDepth(10).setScale(this.enemigo.esc).setY(this.enemigo.baseY);
         this.tweens.add({ targets: negro, fillAlpha: 0, duration: 500, onComplete: () => negro.destroy() });
       },
     };
@@ -587,8 +596,8 @@ class Combate extends Phaser.Scene {
         this.enemigo.setTintFill(0xffffff);
         this.time.delayedCall(70, () => this.enemigo.clearTint());
         this.sfx('quejido', 0.8);
-        await this.tw({ targets: this.enemigo, x: 334, angle: 4, duration: 80, yoyo: true, repeat: 1 });
-        this.enemigo.setAngle(0).setX(320);
+        await this.tw({ targets: this.enemigo, x: this.enemigo.baseX + 14, angle: 4, duration: 80, yoyo: true, repeat: 1 });
+        this.enemigo.setAngle(0).setX(this.enemigo.baseX);
         this.ocupado = false;
         await dormir(400);
       },
@@ -601,6 +610,18 @@ class Combate extends Phaser.Scene {
       },
       // cuadro del enemigo (0 quieto, 1 ataque, 2 herido) y caída al perder
       enemigoFrame: n => { this.enemigo.setFrame(n); },
+      // grupos: a quién le toca (o a quién golpea Mateo), quitar al que muere, revivir a uno
+      objetivo: i => { this.enemigo = this.grupo[i] || this.enemigo; },
+      quitar: async i => {
+        const sp = this.grupo[i]; if (!sp || sp.muerto) return; sp.muerto = true;
+        sp.setFrame(2); this.sfx('quejido', 0.6);
+        await this.tw({ targets: sp, alpha: 0, y: sp.baseY + 16, angle: -12, duration: 650, ease: 'Sine.easeIn' });
+      },
+      revivir: async i => {
+        const sp = this.grupo[i]; if (!sp) return; sp.muerto = false;
+        sp.setFrame(0).setAngle(0).setY(sp.baseY + 30).setAlpha(0);
+        await this.tw({ targets: sp, alpha: 1, y: sp.baseY, duration: 600, ease: 'Back.easeOut' });
+      },
       enemigoCae: async () => {
         this.ocupado = true;
         this.sfx('sollozo', 0.5);

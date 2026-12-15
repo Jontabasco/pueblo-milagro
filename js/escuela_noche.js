@@ -628,7 +628,17 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
     const r = await PM.ui.candado('Candado del registro', 2);
     if (r === CLAVE_REGISTRO) {
       c.sonido('puerta');
-      await c.decir('El candado se abre. Mateo levanta la tapa: pesa muchísimo.', 'Abajo, una escalerita de fierro baja a la oscuridad. Se oye agua.', 'Y la flauta. Cinco notas. Muy cerca.');
+      await c.decir('El candado se abre. Mateo levanta la tapa: pesa muchísimo.');
+      if (!f('rey_ok')) {
+        c.sonido('latido'); c.sacudir(600, 0.006);
+        await c.decir('De abajo sube un chillido. Muchos chillidos, al mismo tiempo, como uno solo.', 'Algo se arrastra por la escalerita. Algo grande, que se mueve como si tuviera muchas patas.');
+        c.musica(null, 0, true);
+        await PM.pelear(c, 'rey_ratas', { huir: false });
+        c.set('rey_ok');
+        await c.decir('El nudo de ratas se queda tirado junto al registro. Las colas están pegadas con pelo... pelo largo, negro. Y un listón morado.', L('mateo:miedo', 'Alguien las amarró.'));
+        if (!f('rec_nido')) { await c.decir('Entre la mugre del nido hay cosas que las ratas se robaron de la cooperativa: envolturas, un gis, un rollo de vendas casi limpio y un refresco sin abrir.'); await PM.recoger(c, 'nido', 'vendas'); await PM.recoger(c, 'nido2', 'refresco'); }
+      }
+      await c.decir('Abajo, una escalerita de fierro baja a la oscuridad. Se oye agua.', 'Y la flauta. Cinco notas. Muy cerca.');
       c.set('registro_abierto'); N.pintarRegistro(c.escena);
     } else if (r != null) await c.decir('No abre.');
   } });

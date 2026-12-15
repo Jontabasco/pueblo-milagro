@@ -603,7 +603,7 @@ PM.MAPAS.escuela = {
       c.set('vio_pupitre');
       if (f('hablo_maestra')) await terminarEscuela(c);
     } },
-    { x: 128, y: 40, w: 46, h: 36, fn: c => c.decir('La foto del grupo de segundo, del 2000. Veinte niños en tres filas.', 'En la fila de abajo hay un hueco entre dos niños. Como si alguien no hubiera llegado a la foto.') },
+    { x: 128, y: 84, w: 46, h: 24, fn: c => c.decir('La foto del grupo de segundo, del 2000. Veinte niños en tres filas.', 'En la fila de abajo hay un hueco entre dos niños. Como si alguien no hubiera llegado a la foto.') },
     { x: 272, y: 32, w: 96, h: 64, fn: c => c.decir('En el pizarrón todavía dice, con letra de maestra: "Regreso a clases: pendiente".') },
   ],
   alEntrar: async c => {
@@ -743,30 +743,11 @@ PM.MAPAS.orilla.disparadores.push({ id: 'novena_reja', una: true, x: 200, y: 110
   const R = PM.MAPAS.recamara;
   const entrarAntes = R.alEntrar;
   R.alEntrar = async (c, sp) => {
-    if (f('novena_fin') && !f('cap1_fin')) return madrugada(c);
+    if (f('novena_fin') && !f('cap1_fin') && !f('ne')) return madrugada(c);
     if (entrarAntes) return entrarAntes(c, sp);
   };
 }
 async function madrugada(c) {
-  c.set('cap1_fin');
-  c.musica('12_gabriel_fin_capitulo', 0.6);
-  await c.negro(false, 1500);
-  if (f('novena_visto_por_ellos')) await c.decir('Mateo despierta en su cama. No recuerda cómo llegó.', 'Tiene lodo en los zapatos. Y en la almohada, cera de vela.');
-  else await c.decir('Son las cuatro de la mañana. Mateo no ha dormido.');
-  await c.decir('Abre el diario y lo lee todo, de corrido.');
-  const ps = PM.estado.pistas;
-  const lineas = [];
-  if (ps.includes('cuaderno') || ps.includes('tumbas80')) lineas.push(L('mateo', 'En el ochenta faltan los expedientes de la clínica. Y en el panteón hay una fila de tumbas de esos mismos meses.'));
-  if (ps.includes('sangre')) lineas.push(L('mateo', 'En el 2000, mamá les sacó sangre a todos los niños. Los resultados se quedaron en el centro de salud.'));
-  lineas.push(L('mateo', 'Mamá trabajó ahí. La constancia, los expedientes, las vacunas...'));
-  lineas.push(L('mateo', 'Y la enfermera huye de mí cada vez que me ve.'));
-  await c.decir(...lineas);
-  await c.decir(L('mateo:miedo', 'Todo pasa por ese centro de salud.'), L('mateo', 'Abre a las nueve.'));
-  PM.guardar();
-  await c.negro(true, 1800);
-  await c.tarjeta('Fin del Capítulo 1', 'El regreso', 3400, false);
-  await c.tarjeta('Capítulo 2', 'La clínica · Próximamente', 3200, false);
-  PM.mostrarTitulo();
-  c.negro(false, 800);
+  return PM.ESC_NOCHE.madrugada(c);
 }
 }

@@ -21,11 +21,22 @@ const E = [
   paso('Lunes · La madrugada', 'recamara', 'cama', ['novena_sale', 'novena_arriba', 'novena_fin'], [], ['novena']),
 ];
 // recorrido libre de la escuela: todos los pisos abiertos, de día, para revisar el edificio
+// la escuela de noche (final del capítulo), por partes
+const noche = ['ne', 'noche', 'cap1_madrugada'];
+E.push({ titulo: 'Lunes · Escuela de noche (desde la reja)', mapa: 'zona_escolar', spawn: 'inicio', base: 15, flags: noche, items: [], pistas: [] });
+E.push({ titulo: 'Lunes · Escuela de noche · primer piso', mapa: 'escuela_pb', spawn: 'escalera', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'siluetas_vistas'], items: ['lista', 'llave_escalera'], pistas: ['lista', 'foto_dir'] });
+E.push({ titulo: 'Lunes · Escuela de noche · la cisterna', mapa: 'escuela_bano', spawn: 'registro', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'p1_noche_vista', 'vio_ficha', 'maestros_abierto', '6a_abierto', 'vio_libreta', 'registro_abierto'], items: ['lista', 'llave_escalera', 'llave_6a', 'llave_azotea', 'libro', 'llavecita'], pistas: ['lista', 'foto_dir', 'pizarron', 'libro6a', 'rayitas'] });
 E.push({ titulo: 'Escuela · recorrido libre (todos los pisos)', mapa: 'zona_escolar', spawn: 'inicio', base: 13, flags: ['escuela_libre', 'escuela_abierta', 'p1_abierto'], items: [], pistas: [], extra: {} });
 PM.ESCENAS = E;
 // estado acumulado hasta la escena i
 PM.estadoEscena = i => {
-  if (E[i].base != null) { const st = PM.estadoEscena(E[i].base); st.mapa = E[i].mapa; for (const fl of E[i].flags) st.flags[fl] = true; return st; }
+  if (E[i].base != null) {
+    const st = PM.estadoEscena(E[i].base); st.mapa = E[i].mapa;
+    for (const fl of E[i].flags) st.flags[fl] = true;
+    for (const it of E[i].items || []) if (!st.items.includes(it)) st.items.push(it);
+    for (const p of E[i].pistas || []) if (!st.pistas.includes(p)) st.pistas.push(p);
+    return st;
+  }
   const st = { mapa: E[i].mapa, x: null, y: null, dir: 'up', flags: {}, items: [], pistas: [], pv: 30, san: 100 };
   for (let k = 0; k <= i; k++) {
     for (const fl of E[k].flags) st.flags[fl] = true;

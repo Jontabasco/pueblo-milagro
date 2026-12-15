@@ -142,6 +142,7 @@ class Mundo extends Phaser.Scene {
     };
     pared(-20, -20, 20, M.h + 40); pared(M.w, -20, 20, M.h + 40); pared(-20, -20, M.w + 40, 20); pared(-20, M.h, M.w + 40, 20);
     this.condicionales = [];
+    this.patrulla = null;
     for (const s of M.solidos || []) {
       const z = pared(s[0], s[1], s[2], s[3]);
       if (s[4]) this.condicionales.push({ z, si: s[4] });
@@ -469,7 +470,7 @@ class Combate extends Phaser.Scene {
   tw(cfg) { return new Promise(r => this.tweens.add({ ...cfg, onComplete: r })); }
   create() {
     const E = this.esc = this.d.cfg.escala || 1;
-    this.add.image(0, 0, 'fondo_combate').setOrigin(0);
+    this.add.image(0, 0, this.d.cfg.fondo && this.textures.exists(this.d.cfg.fondo) ? this.d.cfg.fondo : 'fondo_combate').setOrigin(0);
     this.sombra = this.add.ellipse(320, 262, 170, 18, 0x000000, 0.45);
     this.enemigo = this.add.sprite(320, 262, this.d.cfg.enemigo || 'criatura_combate', 0).setOrigin(0.5, 1).setDepth(10).setScale(this.d.cfg.escala || 1);
     if (this.d.cfg.tinte) this.enemigo.setTint(this.d.cfg.tinte);

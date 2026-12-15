@@ -121,6 +121,6 @@ PM.batalla = (clave, op = {}) => async api => {
 // Atajo para los mapas: inicia el combate con la vida actual de Mateo
 PM.pelear = (c, clave, op = {}) => {
   const E = PM.ENEMIGOS[clave];
-  return c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, grito: E.grito, guion: PM.batalla(clave, op) });
+  return c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, fondo: E.fondo, grito: E.grito, guion: PM.batalla(clave, op) });
 };
 }

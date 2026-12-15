@@ -139,7 +139,10 @@ PM.MAPAS.escuela_pb = {
   lugares: [{ t: 'Escuela · planta baja', x: 0, y: 0, w: 1280, h: 400 }],
   salidas: [{ x: 616, y: 390, w: 48, h: 10, a: 'zona_escolar', sp: 'escuela' }],
   inter: [
-    ...PB_PUERTAS.map(([x, t, dest, txt]) => ({ x: x - 20, y: 96, w: 40, h: 24, fn: c => dest ? c.irA(dest[0], dest[1]) : c.decir(txt) })),
+    ...PB_PUERTAS.map(([x, t, dest, txt]) => ({ x: x - 20, y: 96, w: 40, h: 24, fn: async c => {
+      if (f('ne') && !f('amanecer') && PM.ESC_NOCHE && await PM.ESC_NOCHE.puerta(c, 'pb', t)) return;
+      return dest ? c.irA(dest[0], dest[1]) : c.decir(txt);
+    } })),
     { x: 240, y: 96, w: 80, h: 24, fn: async c => {
       await c.decir('El periódico mural. Los papeles están amarillos, de hace veinte años. Nadie los quitó.',
         '"CAMPAÑA DE VACUNACIÓN · AGOSTO 2000 · Centro de Salud de Pueblo Milagro".', 'Una foto: una doctora joven rodeada de niños formados. Es mamá. Sonríe.');
@@ -151,6 +154,7 @@ PM.MAPAS.escuela_pb = {
     { x: 1076, y: 96, w: 28, h: 22, fn: c => c.decir('Un bebedero. Mateo aprieta el botón.', 'Sale agua color té. Luego nada.') },
     { x: 1166, y: 140, w: 68, h: 30, fn: c => {
       if (f('p1_abierto') || libre()) return c.irA('escuela_p1', 'escalera');
+      if (f('ne') && PM.ESC_NOCHE) return PM.ESC_NOCHE.escalera(c);
       return c.decir('La escalera al primer piso tiene una cadena con candado.', 'De arriba baja un olor a humedad. Y, muy bajito, un rechinido: alguien arrastra una silla.', L('mateo', 'La maestra dijo que arriba está cerrado desde hace años.'));
     } },
     { x: 36, y: 188, w: 48, h: 20, fn: c => c.decir('La vitrina de trofeos: fútbol 1998, escoltas 2003, concurso de altares 2019.', 'Hay un hueco vacío con una plaquita: "Primer lugar, declamación, 2000". La copa no está.') },
@@ -223,10 +227,16 @@ PM.MAPAS.escuela_p1 = {
   luz: () => ({ a: 0.82, color: 0x06070a, r: 100, luces: [] }),
   lugares: [{ t: 'Escuela · primer piso', x: 0, y: 0, w: 1280, h: 400 }],
   inter: [
-    ...P1_PUERTAS.map(([x, t, dest, txt]) => ({ x: x - 20, y: 96, w: 40, h: 24, fn: c => dest ? c.irA(dest[0], dest[1]) : c.decir(txt) })),
+    ...P1_PUERTAS.map(([x, t, dest, txt]) => ({ x: x - 20, y: 96, w: 40, h: 24, fn: async c => {
+      if (f('ne') && !f('amanecer') && PM.ESC_NOCHE && await PM.ESC_NOCHE.puerta(c, 'p1', t)) return;
+      return dest ? c.irA(dest[0], dest[1]) : c.decir(txt);
+    } })),
     { x: 1166, y: 140, w: 68, h: 34, fn: c => c.irA('escuela_pb', 'escalera') },
     { x: 690, y: 274, w: 46, h: 20, fn: c => c.decir('Sillas amontonadas en medio del pasillo, como una barricada.', 'Alguien quería que nadie pasara. O que nada saliera.') },
-    { x: 36, y: 96, w: 48, h: 24, fn: c => c.decir('La puerta de la azotea. Tiene tres candados nuevos.') },
+    { x: 36, y: 96, w: 48, h: 24, fn: async c => {
+      if (f('ne') && PM.ESC_NOCHE && await PM.ESC_NOCHE.puerta(c, 'p1', 'AZOTEA')) return;
+      return c.decir('La puerta de la azotea. Tiene tres candados nuevos.');
+    } },
     { x: 240, y: 96, w: 80, h: 24, fn: c => c.decir('Otro periódico mural. Este es de 1980: "Kermés pro-reconstrucción del templo".', 'En la foto, los niños sonríen. Tres de ellos tienen la cara tachada con pluma.') },
   ],
   alEntrar: async c => {

@@ -110,6 +110,10 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 #cBarraFondo{height:max(8px,2.4cqh);background:#2a1c1e;border:1px solid #000;border-radius:2px}
 #cBarra{height:100%;background:#4fa86a;transition:width .3s}
 #cBarra.bajo{background:#c23b2e}
+#cEnemigo{position:absolute;top:3cqh;left:50%;transform:translateX(-50%);z-index:22;width:46cqw;padding:1.2cqh 1.6cqw;display:flex;flex-direction:column;gap:.8cqh}
+#eNombre{font-size:max(13px,3.8cqh);font-weight:700;color:#e8d0c8;text-align:center}
+#eBarraFondo{height:max(8px,2.4cqh);background:#2a1c1e;border:1px solid #000;border-radius:2px;overflow:hidden}
+#eBarra{height:100%;background:#b8322a;transition:width .4s}
 #cCaja{position:relative}
 #cMsg{font-size:max(14px,4.4cqh);line-height:1.3;margin:0}
 #cSigue{position:absolute;right:2cqw;bottom:1.8cqh;width:0;height:0;border-left:1.1cqh solid transparent;border-right:1.1cqh solid transparent;border-top:1.4cqh solid var(--marco);animation:late .8s steps(2) infinite}
@@ -170,6 +174,7 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
     </div>
   </div>
 
+  <div id="cEnemigo" class="ventana" hidden><div id="eNombre"></div><div id="eBarraFondo"><div id="eBarra"></div></div></div>
   <div id="combateUI" hidden>
     <div id="cEstado" class="ventana"><div id="cNombre"></div><div id="cPV"></div><div id="cBarraFondo"><div id="cBarra"></div></div></div>
     <div id="cCaja" class="ventana"><p id="cMsg"></p><div id="cComandos" hidden></div><div id="cSigue" hidden></div></div>
@@ -211,6 +216,7 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 <script src="js/mapas.js"></script>
 <script src="js/cine_mina.js"></script>
 <script src="js/cine_iglesia.js"></script>
+<script src="js/cine_kevin.js"></script>
 <script src="js/domingo.js"></script>
 <script src="js/escuela.js"></script>
 <script src="js/escuela_noche.js"></script>

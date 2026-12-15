@@ -53,6 +53,8 @@ PM.batalla = (clave, op = {}) => async api => {
   let epv = E.pv, escudo = false, escuchando = false, aturdido = false, oidas = 0, estampitaUsada = false;
   const golpeConArma = () => PM.tiene('desarmador');
   const terminar = r => { PM.estado.pv = Math.max(r === 'perdido' ? 8 : 1, h.pv); api.fin(r); };
+  const barra = () => PM.ui.combate.enemigo(E.n, Math.max(0, epv), E.pv);
+  barra();
   await api.msg(E.entrada);
   for (;;) {
     const cmds = ['Atacar', 'Defenderse', 'Objeto', PM.san() < 60 ? 'Escuchar (se oye más claro)' : 'Escuchar'];
@@ -64,7 +66,7 @@ PM.batalla = (clave, op = {}) => async api => {
       if (escuchando) { d *= 2; escuchando = false; }
       await api.msg(golpeConArma() ? 'Mateo le clava el desarmador.' : 'Mateo le pega con una piedra.');
       await api.golpeEnemigo();
-      epv -= d;
+      epv -= d; barra();
       if (epv > 0) await api.msg(E.estados[epv > E.pv * 0.6 ? 0 : epv > E.pv * 0.3 ? 1 : 2]);
       if (epv <= E.pv * 0.3) api.enemigoFrame(2);
     } else if (i === 1) {
@@ -82,7 +84,7 @@ PM.batalla = (clave, op = {}) => async api => {
         await api.msg('Mateo aprieta la estampita. "Defiéndenos en la batalla." No sabe por qué, pero se siente más fuerte.');
       } else {
         PM.estado.items = PM.estado.items.filter(x => x !== 'veladora');
-        aturdido = true; epv -= 3;
+        aturdido = true; epv -= 3; barra();
         PM.ui.destello('rgba(255,190,90,.35)', 700);
         await api.msg('Mateo enciende la veladora de San Miguel. La llama crece más de lo que debería.');
       }

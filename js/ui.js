@@ -267,7 +267,12 @@ function candado(titulo, n, inicial = '') {
 
 // ---------- Combate ----------
 const combate = {
-  mostrar(on) { $('combateUI').hidden = !on; capa = on ? 'combate' : null; },
+  mostrar(on) { $('combateUI').hidden = !on; capa = on ? 'combate' : null; if (!on) $('cEnemigo').hidden = true; },
+  // barra de vida del enemigo (solo en los combates que se pueden ganar)
+  enemigo(nombre, pv, max) {
+    $('cEnemigo').hidden = false; $('eNombre').textContent = nombre;
+    $('eBarra').style.width = Math.max(0, pv / max * 100) + '%';
+  },
   estado(nombre, pv, max) {
     $('cNombre').textContent = nombre;
     $('cPV').textContent = `PV ${pv} / ${max}`;

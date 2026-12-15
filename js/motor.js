@@ -101,6 +101,7 @@ class Carga extends Phaser.Scene {
     for (const k of PM.PIEZAS_CAP1) this.load.image('c1_' + k, `assets/cap1/${k}.png`);
     PM.cargarCineMina(this);
     PM.cargarCineIglesia(this);
+    if (PM.cargarCineKevin) PM.cargarCineKevin(this);
     PM.cargarEscuela(this);
     this.load.on('progress', p => { const el = document.getElementById('carga'); if (el) el.textContent = `Cargando el pueblo… ${Math.round(p * 100)}%`; });
   }

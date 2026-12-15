@@ -738,6 +738,8 @@ N.hielera = async c => {
   c.sonido('latido'); c.sacudir(500, 0.004);
   await c.decir('El agua del fondo se mueve.', 'De la boca del túnel sale algo. Alto. Flaco. Gris.', 'Trae puesta una sudadera gris, rota.');
   await c.decir(L('mateo:miedo', '...¿Kevin?'));
+  c.musica(null, 0, true);
+  await PM.cineKevin(c.escena);
   N.fondoCisterna(c.escena);
   const r = await PM.pelear(c, 'kevin', { huir: false });
   c.musica(null);

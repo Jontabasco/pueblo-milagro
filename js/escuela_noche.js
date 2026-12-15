@@ -327,7 +327,7 @@ const FUS = ['GENERAL', 'PASILLO', 'ESCALERA', 'PRIMER PISO', 'BAÑOS', 'CINTA R
 PM.MAPAS.escuela_intendencia = {
   w: 640, h: 360,
   dibujar: s => {
-    PM.arte.salon(s, 'esc_int_fondo', 'pasillo_pared', 'patio_cemento', 640, 360);
+    PM.arte.salon(s, 'esc_int_fondo', 'pasillo_pared', 'intendencia_piso', 640, 360);
     es(s, 'fusibles', 210, 86, -390); es(s, 'tablero_llaves', 420, 84, -390);
     es(s, 'catre', 110, 300); es(s, 'estante', 400, 150);
     const m = s.add.graphics().setDepth(230); // la mesa del intendente
@@ -545,8 +545,7 @@ PM.MAPAS.escuela_azotea = {
     if (!s.textures.exists('esc_azotea_fondo')) {
       const tx = s.textures.createCanvas('esc_azotea_fondo', 640, 360), c = tx.context;
       c.fillStyle = '#060814'; c.fillRect(0, 0, 640, 360);
-      c.fillStyle = c.createPattern(s.textures.get('c1_suelo_patio_cemento').getSourceImage(), 'repeat'); c.fillRect(0, 120, 640, 240);
-      c.fillStyle = 'rgba(120,30,30,0.35)'; c.fillRect(0, 120, 640, 240);
+      c.fillStyle = c.createPattern(s.textures.get('c1_suelo_azotea_piso').getSourceImage(), 'repeat'); c.fillRect(0, 120, 640, 240);
       c.fillStyle = '#d8d0c0'; for (let i = 0; i < 40; i++) c.fillRect((i * 151) % 640, (i * 37) % 100, 1, 1);
       c.fillStyle = '#121624'; c.beginPath(); c.moveTo(0, 110); for (let x = 0; x <= 640; x += 40) c.lineTo(x, 70 + Math.sin(x / 70) * 22); c.lineTo(640, 110); c.fill();
       c.fillStyle = '#3d2c20'; c.fillRect(0, 112, 640, 10); c.fillRect(0, 120, 12, 240); c.fillRect(628, 120, 12, 240);
@@ -642,10 +641,12 @@ PM.MAPAS.escuela_cisterna = {
   dibujar: s => {
     if (!s.textures.exists('esc_cis_fondo')) {
       const tx = s.textures.createCanvas('esc_cis_fondo', 640, 400), c = tx.context;
-      c.fillStyle = '#2a2c2a'; c.fillRect(0, 0, 640, 400);
-      c.fillStyle = '#3a3e38'; c.fillRect(0, 0, 640, 110);
-      c.fillStyle = 'rgba(60,90,50,0.5)'; for (let i = 0; i < 30; i++) c.fillRect((i * 83) % 640, 60 + (i * 13) % 50, 6, 30 + (i * 7) % 20);
-      c.fillStyle = '#20221f'; for (let y = 110; y < 400; y += 20) for (let x = (y / 20) % 2 * 20; x < 640; x += 40) c.fillRect(x, y, 20, 20);
+      const pat = k => c.createPattern(s.textures.get('c1_suelo_' + k).getSourceImage(), 'repeat');
+      c.fillStyle = pat('intendencia_piso'); c.fillRect(0, 0, 640, 400);
+      c.fillStyle = 'rgba(10,16,14,0.55)'; c.fillRect(0, 0, 640, 400); // concreto mojado
+      c.fillStyle = pat('cisterna_pared'); c.fillRect(0, 0, 640, 110);
+      const gr = c.createLinearGradient(0, 96, 0, 126); gr.addColorStop(0, 'rgba(10,12,10,0.7)'); gr.addColorStop(1, 'rgba(10,12,10,0)');
+      c.fillStyle = gr; c.fillRect(0, 96, 640, 30);
       c.fillStyle = '#3d2c20'; c.fillRect(0, 0, 12, 400); c.fillRect(628, 0, 12, 400);
       tx.refresh();
     }
@@ -659,7 +660,8 @@ PM.MAPAS.escuela_cisterna = {
     s.hielera.fillStyle(0x4a4a46).fillRect(430, 190, 90, 16); s.hielera.fillStyle(0x2a2a28).fillRect(430, 204, 90, 3);
     es(s, 'hielera', 476, 194, 201);
     // el agua
-    s.agua = s.add.rectangle(0, 110, 640, 290, 0x0a1418, 0.78).setOrigin(0).setDepth(210);
+    s.agua = s.add.tileSprite(0, 110, 640, 290, 'c1_suelo_cisterna_agua').setOrigin(0).setDepth(-600).setAlpha(0.95);
+    s.tweens.add({ targets: s.agua, tilePositionX: 96, duration: 9000, repeat: -1 });
     if (f('cisterna_vacia')) s.agua.setY(330).setAlpha(0.5);
   },
   solidos: [[0, 0, 640, 108], [0, 0, 12, 400], [628, 0, 12, 400], [0, 392, 640, 8], [428, 186, 94, 22], [560, 100, 70, 30],

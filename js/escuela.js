@@ -22,7 +22,7 @@ const PIEZAS_ESC = ['edificio', 'anexo', 'canasta', 'asta', 'estrado', 'porton_i
 PM.cargarEscuela = esc => {
   for (const k of PIEZAS_ESC) esc.load.image('es_' + k, `assets/escuela/${k}.png`);
   // pisos y muros (las texturas de salon() se llaman c1_suelo_*)
-  for (const k of ['pasillo_piso', 'pasillo_pared', 'bano_piso', 'bano_pared']) esc.load.image('c1_suelo_' + k, `assets/escuela/suelo_${k}.png`);
+  for (const k of ['pasillo_piso', 'pasillo_pared', 'bano_piso', 'bano_pared', 'cisterna_agua', 'cisterna_pared', 'intendencia_piso', 'azotea_piso']) esc.load.image('c1_suelo_' + k, `assets/escuela/suelo_${k}.png`);
 };
 const es = (s, k, x, y, d = y) => img(s, 'es_' + k, x, y, d);
 

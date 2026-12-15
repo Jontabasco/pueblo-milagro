@@ -97,6 +97,7 @@ async function misa(c) {
   // por un momento, toda la iglesia voltea a ver a Mateo; luego nadie lo vio
   await c.esperar(600);
   await c.decir('Mateo siente algo en la nuca. Como cuando alguien te mira fijo.', 'Voltea hacia atrás.');
+  c.musica(null, 0, true); // la música se corta de golpe
   c.sonido('latido');
   for (const o of s.fieles || []) o.img.setTexture('pb_g_' + o.k);
   c.npc('mayordomo')?.setDir('down'); c.npc('padre')?.setDir('down');
@@ -108,6 +109,7 @@ async function misa(c) {
   for (const o of s.fieles || []) o.img.setTexture('pb_g_' + o.k + '_sentado');
   c.npc('mayordomo')?.setDir('up'); c.npc('padre')?.setDir('down');
   await c.esperar(500);
+  c.musica('13_iglesia', 0.5);
   j.setDir('up');
   await c.decir('Parpadea. Todos están mirando al frente, como si nada.', L('mateo:miedo', '...Me estaban viendo. Todos. Al mismo tiempo.'),
     L('mateo:miedo', 'Y luego no. Como si no hubiera pasado.'), 'La señora de al lado sigue rezando con los ojos cerrados.');
@@ -172,7 +174,7 @@ PM.MAPAS.iglesia = {
   solidos: [...murosSalon(640, 480), [278, 116, 84, 40], [136, 172, 48, 26], [540, 140, 64, 58], [482, 196, 36, 18], [380, 120, 48, 30], [212, 120, 48, 30],
     ...BANCAS.map(([x, y]) => [x - 45, y - 20, 90, 18])],
   spawns: { inicio: [320, 456, 'up'], puerta: [320, 456, 'up'] },
-  musica: null,
+  musica: '13_iglesia',
   amb: 'interior',
   luz: () => ({ a: 0.5, color: 0x120a10, r: 90, luces: [[320, 120, 150], [236, 130, 70], [404, 130, 70], [320, 300, 160]] }),
   brillos: () => [[236, 124, 36, 0xffa040], [404, 124, 36, 0xffa040]],

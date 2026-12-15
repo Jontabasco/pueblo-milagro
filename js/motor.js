@@ -648,7 +648,7 @@ PM.mostrarTitulo = async (sndIntro) => {
 // ---------- Música (archivos mp3, con fundido entre pistas) ----------
 // Pistas según la bitácora del proyecto (sección 4: Soundtrack del Capítulo 1)
 PM.PISTAS_INICIO = ['11_plaza_noche', '01_pesadilla_bosque'];
-PM.PISTAS_RESTO = ['02_combate_criatura', '04_carretera', '05_entrada', '06_plaza_tarde', '08_casa_elena', '12_gabriel_fin_capitulo'];
+PM.PISTAS_RESTO = ['02_combate_criatura', '04_carretera', '05_entrada', '06_plaza_tarde', '08_casa_elena', '12_gabriel_fin_capitulo', '13_iglesia'];
 let pista = null, pistaClave = null, pistaVol = 0.55;
 const pedidas = new Set();
 // Descarga pistas en segundo plano con el cargador de la escena de arranque, que nunca se detiene

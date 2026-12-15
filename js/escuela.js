@@ -15,7 +15,10 @@ Object.assign(PM.PISTAS, {
 });
 const PIEZAS_ESC = ['edificio', 'anexo', 'canasta', 'asta', 'estrado', 'porton_i', 'porton_d', 'bicis', 'arbol_blanco', 'llantas', 'tambo', 'cooperativa',
   'lavabos', 'cubiculos', 'cubiculo_abierto', 'trapeador', 'sillas', 'campana', 'puerta_abierta', 'ventana_rejas', 'pupitre_caido',
-  'casilleros', 'escalera_sube', 'escalera_baja', 'direccion', 'vitrina', 'librero2', 'tablero', 'bebedero', 'puerta'];
+  'casilleros', 'escalera_sube', 'escalera_baja', 'direccion', 'vitrina', 'librero2', 'tablero', 'bebedero', 'puerta',
+  // escuela de noche
+  'fusibles', 'tablero_llaves', 'estante', 'catre', 'valv_roja', 'valv_azul', 'valv_amarilla', 'registro', 'registro_abierto',
+  'hielera', 'pizarron_gis', 'pupitres_circulo', 'escalerita', 'tinaco', 'mesa_maestros', 'tunel'];
 PM.cargarEscuela = esc => {
   for (const k of PIEZAS_ESC) esc.load.image('es_' + k, `assets/escuela/${k}.png`);
   // pisos y muros (las texturas de salon() se llaman c1_suelo_*)

@@ -25,6 +25,7 @@ PM.SPRITES = {
   cofrade: { w: 23, h: 44 },
   cofrade_m: { w: 22, h: 44 },
   perro: { w: 44, h: 27 }, perro_combate: { w: 200, h: 190 },
+  kevin_combate: { w: 210, h: 210 },
 };
 // Personajes que caminan. Hoja "ciclo4": 4 cuadros por dirección (frente 0-3, izquierda 4-7, espalda 8-11);
 // el cuadro 3 de cada fila es el de pie. Hoja "vieja": 0 frente, 1-2 pasos, 3 izquierda, 4-5 pasos, 6 espalda, 7-8 pasos.

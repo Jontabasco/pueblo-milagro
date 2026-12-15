@@ -328,16 +328,13 @@ PM.MAPAS.escuela_intendencia = {
   w: 640, h: 360,
   dibujar: s => {
     PM.arte.salon(s, 'esc_int_fondo', 'pasillo_pared', 'patio_cemento', 640, 360);
-    const g = s.add.graphics().setDepth(-390); // caja de fusibles
-    g.fillStyle(0x5a6066).fillRect(180, 30, 60, 56); g.fillStyle(0x2a2e30).fillRect(184, 34, 52, 48);
-    for (let i = 0; i < 6; i++) { g.fillStyle(i === 5 ? 0xc02020 : 0x9aa0a0).fillRect(188 + i * 8, 50, 5, 14); }
-    const t = s.add.graphics().setDepth(-390); // tablero de llaves
-    t.fillStyle(0x6a4a2c).fillRect(380, 30, 80, 50); t.fillStyle(0xcfc6a0); for (let i = 0; i < 8; i++) t.fillRect(386 + (i % 4) * 18, 40 + Math.floor(i / 4) * 20, 4, 6);
+    es(s, 'fusibles', 210, 86, -390); es(s, 'tablero_llaves', 420, 84, -390);
+    es(s, 'catre', 110, 300); es(s, 'estante', 400, 150);
     const m = s.add.graphics().setDepth(230); // la mesa del intendente
     m.fillStyle(0x6a4a2c).fillRect(470, 200, 90, 30); m.fillStyle(0x8a6440).fillRect(472, 202, 86, 16); m.fillStyle(0xe8e0c8).fillRect(500, 204, 18, 12);
     es(s, 'trapeador', 100, 220); es(s, 'tambo', 590, 150);
   },
-  solidos: [...muros(), [468, 198, 94, 32], [86, 196, 30, 24], [578, 120, 26, 30]],
+  solidos: [...muros(), [468, 198, 94, 32], [86, 196, 30, 24], [578, 120, 26, 30], [76, 280, 70, 20], [380, 130, 40, 20]],
   spawns: { inicio: [320, 336, 'up'] },
   musica: null, amb: 'interior', luz: cuartoLuz(0.82),
   lugares: [{ t: 'Escuela · intendencia', x: 0, y: 0, w: 640, h: 360 }],
@@ -485,12 +482,11 @@ PM.MAPAS.escuela_maestros = {
   w: 640, h: 360,
   dibujar: s => {
     salonEsc(s, 'esc_mae_fondo');
-    const m = s.add.graphics().setDepth(232); m.fillStyle(0x6a4a2c).fillRect(220, 190, 200, 44); m.fillStyle(0x8a6440).fillRect(222, 192, 196, 28);
-    m.fillStyle(0x9aa0a0).fillRect(250, 196, 12, 16); m.fillStyle(0xe8e4d8).fillRect(300, 200, 30, 10).fillRect(350, 198, 8, 8).fillRect(372, 198, 8, 8);
+    es(s, 'mesa_maestros', 320, 236);
     es(s, 'tablero', 520, 86, -400); es(s, 'librero2', 80, 150); es(s, 'casilleros', 160, 100, -400);
     const t = s.add.graphics().setDepth(-390); t.fillStyle(0x6a4a2c).fillRect(400, 36, 60, 40); t.fillStyle(0xcfc6a0); for (let i = 0; i < 6; i++) t.fillRect(406 + (i % 3) * 18, 44 + Math.floor(i / 3) * 16, 4, 6);
   },
-  solidos: [...muros(), [218, 188, 204, 46], [58, 110, 44, 42]],
+  solidos: [...muros(), [266, 196, 108, 40], [58, 110, 44, 42]],
   spawns: { inicio: [320, 336, 'up'] },
   musica: null, amb: 'interior', luz: cuartoLuz(0.8),
   lugares: [{ t: 'Escuela · sala de maestros', x: 0, y: 0, w: 640, h: 360 }],
@@ -501,7 +497,7 @@ PM.MAPAS.escuela_maestros = {
       await c.decir('Un tablerito de llaves. Casi todos los ganchos están vacíos.', 'Quedan dos: una llave con la etiqueta "6° A — NO" y tres llaves nuevas amarradas con un listón morado.');
       await c.dar('llave_6a'); await c.dar('llave_azotea');
     } },
-    { x: 220, y: 232, w: 200, h: 20, fn: c => c.decir('La mesa de los maestros. Una cafetera de peltre, tibia. Tazas con café a medio tomar.', 'Seis tazas. En cada una, un listón morado amarrado al asa.', L('mateo', 'Aquí se juntan. No son maestros.')) },
+    { x: 264, y: 234, w: 112, h: 20, fn: c => c.decir('La mesa de los maestros. Una cafetera de peltre, tibia. Tazas con café a medio tomar.', 'Seis tazas. En cada una, un listón morado amarrado al asa.', L('mateo', 'Aquí se juntan. No son maestros.')) },
     { x: 482, y: 86, w: 76, h: 20, fn: c => c.decir('Un periódico mural de avisos: "Junta de la cofradía: domingo después de la novena. Traer al muchacho."', 'Alguien tachó "al muchacho" y escribió encima, con otra pluma: "ya está abajo".') },
   ],
 };
@@ -511,20 +507,18 @@ PM.MAPAS.escuela_6a = {
   w: 640, h: 360,
   dibujar: s => {
     salonEsc(s, 'esc_6a_fondo');
-    c1(s, 'pizarron', 320, 92, -500);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; c1(s, 'pupitre', 320 + Math.cos(a) * 70, 230 + Math.sin(a) * 44); }
-    s.libro6a = s.add.graphics().setDepth(236);
-    if (!tiene('libro')) { s.libro6a.fillStyle(0x6a3a22).fillRect(312, 226, 16, 10); s.libro6a.fillStyle(0xe8e0c8).fillRect(314, 227, 12, 7); }
-    const g = s.add.graphics().setDepth(-490); g.fillStyle(0xf0f0e8, 0.85);
-    s.add.text(320, 70, 'NO BAJEN', { fontFamily: 'monospace', fontSize: '10px', color: '#ecebe0' }).setOrigin(0.5).setDepth(-489).setResolution(3);
+    es(s, 'pizarron_gis', 320, 98, -500);
+    es(s, 'pupitres_circulo', 320, 292, 200);
+    s.libro6a = s.add.graphics().setDepth(240);
+    if (!tiene('libro')) { s.libro6a.fillStyle(0x6a3a22).fillRect(328, 232, 16, 10); s.libro6a.fillStyle(0xe8e0c8).fillRect(330, 233, 12, 7); }
   },
-  solidos: [...muros(), ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return [320 + Math.cos(a) * 70 - 14, 230 + Math.sin(a) * 44 - 14, 28, 14]; })],
+  solidos: [...muros(), [262, 170, 116, 116]],
   spawns: { inicio: [320, 336, 'up'] },
   musica: null, amb: 'interior', luz: cuartoLuz(0.84, [[320, 230, 40]]),
   lugares: [{ t: 'Escuela · 6° A', x: 0, y: 0, w: 640, h: 360 }],
   salidas: [{ x: 296, y: 350, w: 48, h: 10, a: 'escuela_p1', sp: '6a' }],
   inter: [
-    { x: 296, y: 256, w: 48, h: 26, fn: async c => {
+    { x: 290, y: 250, w: 60, h: 40, fn: async c => {
       if (tiene('libro')) return c.leer('libro');
       await c.decir('En el centro del círculo, en el piso, un libro abierto. Alrededor, cera de veladora.', '"Leyendas de Pueblo Milagro". En la tarjeta de adentro: "Gabriel Á. · 2° A".');
       await c.dar('libro'); c.escena.libro6a.clear();
@@ -561,7 +555,7 @@ PM.MAPAS.escuela_azotea = {
     img(s, 'esc_azotea_fondo', 0, 0, -1000, 0, 0);
     s.velasAz = []; for (let i = 0; i < 7; i++) s.velasAz.push(s.add.circle(120 + i * 30, 92 + i * 3, 1.5, 0xffb060).setDepth(-900));
     s.tweens.add({ targets: s.velasAz, x: '+=200', duration: 40000 });
-    const t = s.add.graphics().setDepth(220); t.fillStyle(0x1a1a1a).fillEllipse(520, 200, 60, 26).fillRect(490, 160, 60, 40); t.fillStyle(0x2a2a2a).fillEllipse(520, 160, 60, 20);
+    es(s, 'tinaco', 520, 210);
   },
   solidos: [[0, 0, 640, 122], [0, 0, 12, 360], [628, 0, 12, 360], [0, 352, 640, 8], [488, 158, 64, 46]],
   spawns: { inicio: [80, 320, 'up'] },
@@ -597,9 +591,8 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
   };
   N.pintarRegistro = s => {
     const g = s.registro; if (!g) return; g.clear();
-    g.fillStyle(0x2a2a2c).fillRect(452, 162, 24, 18); g.lineStyle(1, 0x5a5a5e); for (let i = 0; i < 4; i++) g.lineBetween(454, 165 + i * 4, 474, 165 + i * 4);
-    if (f('registro_abierto')) { g.fillStyle(0x020203).fillRect(452, 162, 24, 18); g.fillStyle(0x8a8a8a).fillRect(456, 164, 2, 14).fillRect(470, 164, 2, 14); }
-    else g.fillStyle(0xb09040).fillRect(472, 176, 5, 5);
+    if (s.registroImg) s.registroImg.destroy();
+    s.registroImg = es(s, f('registro_abierto') ? 'registro_abierto' : 'registro', 464, 182, -380);
   };
   // la puerta abierta del tercer baño: de noche se cuentan las rayitas
   const cub = B.inter.find(q => q.x === 440);
@@ -653,19 +646,18 @@ PM.MAPAS.escuela_cisterna = {
       c.fillStyle = '#3a3e38'; c.fillRect(0, 0, 640, 110);
       c.fillStyle = 'rgba(60,90,50,0.5)'; for (let i = 0; i < 30; i++) c.fillRect((i * 83) % 640, 60 + (i * 13) % 50, 6, 30 + (i * 7) % 20);
       c.fillStyle = '#20221f'; for (let y = 110; y < 400; y += 20) for (let x = (y / 20) % 2 * 20; x < 640; x += 40) c.fillRect(x, y, 20, 20);
-      c.fillStyle = '#1a1208'; c.fillRect(560, 30, 70, 80); // la boca del túnel
-      c.fillStyle = '#050403'; c.beginPath(); c.ellipse(595, 110, 30, 50, 0, Math.PI, 0); c.fill();
       c.fillStyle = '#3d2c20'; c.fillRect(0, 0, 12, 400); c.fillRect(628, 0, 12, 400);
       tx.refresh();
     }
     img(s, 'esc_cis_fondo', 0, 0, -1000, 0, 0);
     // tuberías con sus válvulas
-    const g = s.add.graphics().setDepth(-390);
-    VAL.forEach(([, col], i) => { const x = 120 + i * 130; g.fillStyle(0x5a4a3a).fillRect(x - 40, 66, 80, 8); g.fillStyle(col).fillCircle(x, 70, 9); g.fillStyle(0x1a1a1a).fillCircle(x, 70, 3); });
-    g.fillStyle(0x6a6a6a).fillRect(36, 0, 4, 120).fillRect(56, 0, 4, 120); for (let y = 8; y < 120; y += 12) g.fillRect(36, y, 24, 2); // escalerita
+    ['valv_amarilla', 'valv_roja', 'valv_azul'].forEach((k, i) => es(s, k, 120 + i * 130, 92, -390));
+    es(s, 'tunel', 590, 112, -390);
+    es(s, 'escalerita', 48, 124, -380);
     // la hielera en la repisa del fondo
     s.hielera = s.add.graphics().setDepth(200);
-    s.hielera.fillStyle(0x6a6a66).fillRect(430, 190, 90, 16); s.hielera.fillStyle(0xd8d4c8).fillRect(456, 168, 40, 24); s.hielera.fillStyle(0xb02020).fillRect(472, 172, 8, 14).fillRect(469, 176, 14, 6);
+    s.hielera.fillStyle(0x4a4a46).fillRect(430, 190, 90, 16); s.hielera.fillStyle(0x2a2a28).fillRect(430, 204, 90, 3);
+    es(s, 'hielera', 476, 194, 201);
     // el agua
     s.agua = s.add.rectangle(0, 110, 640, 290, 0x0a1418, 0.78).setOrigin(0).setDepth(210);
     if (f('cisterna_vacia')) s.agua.setY(330).setAlpha(0.5);
@@ -781,8 +773,8 @@ N.final = async c => {
 
 // ---------- Kevin, en combate ----------
 PM.ENEMIGOS.kevin = {
-  n: 'Kevin', pv: 40, sprite: 'criatura_combate', escala: 1.05, tinte: 0xa8b4c0, grito: 'alarido', fondo: 'fondo_cisterna',
-  entrada: 'Kevin se levanta del agua. Es demasiado alto. Los brazos le llegan a las rodillas y tienen codos de más. Le gotea agua negra del pelo.',
+  n: 'Kevin', pv: 40, sprite: 'kevin_combate', escala: 1, grito: 'alarido', fondo: 'fondo_cisterna',
+  entrada: 'Kevin se levanta del agua. Tiene el pecho abierto: las costillas le salen como dedos. Le cuelgan bultos blancos de los hombros. La sudadera gris está empapada de sangre.',
   ataques: [
     { anim: 'zarpazo', dano: [5, 8], txt: 'Le tira un manotazo con esos brazos larguísimos.' },
     { anim: 'alarido', dano: [2, 4], san: 6, txt: 'Grita. No es un grito de monstruo: es el de un muchacho que tiene mucho miedo.' },

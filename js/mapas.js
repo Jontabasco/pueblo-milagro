@@ -12,7 +12,10 @@ PM.objetivo = () => {
     return 'Seguir a Gabriel.';
   }
   if (!f('reten_ok')) return 'Pasar el filtro sanitario y llegar al pueblo.';
-  if (!tiene('llave')) return 'Llegar a la plaza. Alguien debe tener la llave de la casa.';
+  if (!tiene('llave')) {
+    if (f('anciana_espera')) return PM.estado.pistas.includes('lupe') ? 'Volver con la vecina de la casa azul: tiene algo para mí.' : 'Ir al centro de salud, en la esquina de la plaza (al noreste).';
+    return 'Llegar a la plaza. Alguien debe tener la llave de la casa.';
+  }
   if (!tiene('llave_nueva')) {
     if (!f('chapa_nueva')) return 'Abrir la casa azul, la de en medio del Barrio Viejo.';
     return f('sabe_tia') ? 'Ir con la tía Chayo, a la casa rosa del Barrio Viejo.' : 'La llave no abre. Preguntarle a la vecina.';
@@ -180,10 +183,23 @@ PM.MAPAS.plaza = {
         }
         return c.decir(L('anciana', 'Ve con cuidado, mijo. Y métete antes de que oscurezca.'));
       }
+      // primero hay que haber visto a la enfermera: la vecina manda a Mateo a la clínica
+      if (!PM.estado.pistas.includes('lupe')) {
+        if (f('anciana_espera')) return c.decir(L('anciana', 'Ve a la clínica, mijo, ándale. Antes de que cierre. Luego vienes y platicamos.'));
+        await c.decir(
+          L('anciana', '¿Mateo? ¿Eres tú, mijo?'),
+          L('mateo', 'Perdón... ¿la conozco?'),
+          L('anciana', 'Ay, ya ni te acuerdas de mí. Vivía junto a ustedes.'),
+          L('anciana', 'Mira, mijo, la enfermera del centro de salud anduvo preguntando por ti toda la semana.'),
+          L('anciana', 'Ve antes de que cierre, allá en la esquina de la plaza. Luego vienes conmigo: tengo algo para ti.'),
+        );
+        c.set('anciana_espera');
+        return;
+      }
       await c.decir(
-        L('anciana', '¿Mateo? ¿Eres tú, mijo?'),
-        L('mateo', 'Perdón... ¿la conozco?'),
-        L('anciana', 'Ay, ya ni te acuerdas de mí. Vivía junto a ustedes. Te regalaba pan de dulce cuando tu mamá no veía.'),
+        ...(f('anciana_espera') ? [L('anciana', '¿Ya fuiste, mijo? ¿Qué te dijo?'), L('mateo', 'Nada. Me vio y se fue casi corriendo.'), L('anciana', 'Ay, esa Lupe... Desde lo de tu mamá anda así.')]
+          : [L('anciana', '¿Mateo? ¿Eres tú, mijo?'), L('mateo', 'Perdón... ¿la conozco?')]),
+        L('anciana', 'Yo vivía junto a ustedes. Te regalaba pan de dulce cuando tu mamá no veía.'),
         L('anciana', 'Supe lo de la doctora. Que Dios la tenga en su gloria. Era una santa.'),
         L('mateo:triste', 'Gracias.'),
         L('anciana', 'Ella me dejó esto cuando se fueron. Me dijo: "Si algún día vuelve Mateo, dáselo. Pero nomás si vuelve solo."'),

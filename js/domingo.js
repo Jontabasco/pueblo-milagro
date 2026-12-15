@@ -10,7 +10,7 @@ const c1 = (s, k, x, y, d = y, ox = 0.5, oy = 1) => img(s, 'c1_' + k, x, y, d, o
 const pb = (s, k, x, y, d = y) => img(s, 'pb_' + k, x, y, d);
 
 // Un salón visto desde arriba con piezas del Capítulo 1 (iglesia, escuela): piso, pared al fondo y puerta abajo al centro
-function salon(s, key, pared, piso, w, h) {
+function salon(s, key, pared, piso, w, h, conPuerta = true) {
   if (!s.textures.exists(key)) {
     const tx = s.textures.createCanvas(key, w, h), c = tx.context;
     c.imageSmoothingEnabled = false;
@@ -25,6 +25,7 @@ function salon(s, key, pared, piso, w, h) {
     const muro = (x, y, ww, hh) => { c.fillStyle = '#3d2c20'; c.fillRect(x, y, ww, hh); c.fillStyle = '#56402e'; c.fillRect(x + 2, y + 2, ww - 4, hh - 4); c.fillStyle = '#2a1e15'; c.fillRect(x + 4, y + 4, ww - 8, hh - 8); };
     muro(0, 0, 16, h); muro(w - 16, 0, 16, h); muro(0, h - 16, w, 16);
     const px = w / 2 - 24;
+    if (!conPuerta) { tx.refresh(); img(s, key, 0, 0, -1000, 0, 0); return; }
     c.fillStyle = c.createPattern(src(piso), 'repeat'); c.fillRect(px, h - 16, 48, 16);
     c.fillStyle = 'rgba(15,10,6,0.6)'; c.fillRect(px, h - 16, 48, 16);
     c.fillStyle = '#0c0806'; c.fillRect(px, h - 6, 48, 6); c.fillStyle = '#6b4a2e'; c.fillRect(px - 4, h - 16, 4, 16); c.fillRect(px + 48, h - 16, 4, 16);
@@ -32,8 +33,10 @@ function salon(s, key, pared, piso, w, h) {
   }
   img(s, key, 0, 0, -1000, 0, 0);
 }
+PM.arte.salon = (...a) => salon(...a);
 const murosSalon = (w, h) => [[0, 0, w, 100], [0, 0, 16, h], [w - 16, 0, 16, h], [0, h - 16, w / 2 - 24, 16], [w / 2 + 24, h - 16, w / 2 - 24, 16]];
 
+PM.arte.murosSalon = (...a) => murosSalon(...a);
 // ---------- Objetivos del domingo ----------
 const objetivoSabado = PM.objetivo;
 PM.objetivo = () => {
@@ -41,9 +44,9 @@ PM.objetivo = () => {
   if (!f('canasta_vista')) return 'Domingo. Salir de la casa: la misa es a las diez.';
   if (!f('misa_ok')) return 'Ir a misa de diez a San Miguel.';
   if (!f('hablo_mari')) return 'Platicar con la gente del tianguis.';
-  if (!f('panteon_ok')) return 'Ir al panteón: la calle de la iglesia, hacia el oeste. Buscar la tumba de Gabriel.';
+  if (!f('panteon_ok')) return PM.estado.mapa === 'panteon' ? 'Buscar la tumba de Gabriel y hablar con el enterrador.' : 'Ir al panteón: la calle de la iglesia, hacia el oeste. Buscar la tumba de Gabriel.';
   if (!f('kevin_ok')) return 'Ir a la búsqueda de Kevin: salen por el callejón del Barrio Viejo, entre la casa azul y la rosa.';
-  if (!f('escuela_ok')) return 'Ir a la escuela: la calle del centro de salud, hacia el este. La maestra vive al lado.';
+  if (!f('escuela_ok')) return f('escuela_abierta') ? 'Ir al salón de segundo (2° A), en la planta baja de la escuela.' : 'Ir a la escuela: la calle del centro de salud, hacia el este. La maestra vive en la casa amarilla de al lado.';
   if (!f('novena_fin')) return f('novena_sale') ? 'Seguir a la cofradía sin que te vean. Escóndete si el de atrás voltea.' : 'Volver a la plaza: la novena empieza al oscurecer.';
   return 'Descansar. La clínica abre el lunes a las nueve.';
 };
@@ -52,6 +55,8 @@ Object.assign(PM.PISTAS, {
   dragon: 'En la iglesia, San Miguel pisa a un dragón flaco, de pelo largo, que baja de cabeza. Como lo que salió de la mina.',
   exvoto: 'Un exvoto de 1980: "Gracias San Miguel por devolverme a mi hijo del monte." El niño pintado tiene la espalda blanca. Otro del 2000, sin firma: "Por los que se quedaron."',
   libro: 'En el libro de la cofradía arrancaron la página del 2000.',
+  sacristia: 'En la sacristía, el mayordomo: "Ya llegó. Igualito a su papá. No sabe nada. Esta noche le damos al muchacho."',
+  aviso: 'En el confesionario, la enfermera: "No se coma nada de lo que le dejen. No vaya a la novena. Váyase del pueblo."',
   ochenta: 'La yerbera: en el 80 "la gente se enfermaba de la espalda", y el doctor de entonces se fue sin despedirse.',
   calma: 'El de las películas: en el 2000 "todo se calmó de golpe después de la fiesta". Nadie sabe por qué.',
   vacunas: 'Un señor del tianguis: mamá vacunó a medio pueblo. "Era buena gente, aunque preguntaba mucho."',
@@ -89,24 +94,56 @@ async function misa(c) {
     L('padre', '...suben.'));
   c.npc('mayordomo')?.setDir('up');
   await c.decir('En la primera fila, el mayordomo asiente despacio.');
-  // con la SAN baja, por un momento, toda la iglesia voltea a verlo
+  // por un momento, toda la iglesia voltea a ver a Mateo; luego nadie lo vio
   await c.esperar(600);
+  await c.decir('Mateo siente algo en la nuca. Como cuando alguien te mira fijo.', 'Voltea hacia atrás.');
   c.sonido('latido');
   for (const o of s.fieles || []) o.img.setTexture('pb_g_' + o.k);
   c.npc('mayordomo')?.setDir('down'); c.npc('padre')?.setDir('down');
+  j.setDir('down');
   PM.estado.san = Math.max(0, PM.san() - 8);
-  await c.esperar(1300);
+  c.sacudir(300, 0.003);
+  await c.decir('Toda la iglesia está volteada hacia él. Todos. El padre también.', 'Nadie parpadea. Nadie dice nada. Lo miran como se mira a alguien que llevas mucho tiempo esperando.');
+  c.destello('rgba(255,255,255,.35)', 160);
   for (const o of s.fieles || []) o.img.setTexture('pb_g_' + o.k + '_sentado');
-  c.npc('mayordomo')?.setDir('up');
-  await c.decir(L('mateo:miedo', '...¿Vieron eso?'), 'Nadie voltea. Nadie lo vio. Todos miran al frente.');
+  c.npc('mayordomo')?.setDir('up'); c.npc('padre')?.setDir('down');
+  await c.esperar(500);
+  j.setDir('up');
+  await c.decir('Parpadea. Todos están mirando al frente, como si nada.', L('mateo:miedo', '...Me estaban viendo. Todos. Al mismo tiempo.'),
+    L('mateo:miedo', 'Y luego no. Como si no hubiera pasado.'), 'La señora de al lado sigue rezando con los ojos cerrados.');
   await c.decir(L('padre', 'Pueden ir en paz. Los de la cofradía, los espero a las nueve para la novena.'));
   await c.negro(true, 900);
-  for (const o of s.fieles || []) o.img.destroy();
-  s.fieles = [];
+  // se quedan unos cuantos rezando
+  (s.fieles || []).forEach((o, i) => { if (i % 4) o.img.destroy(); });
+  s.fieles = (s.fieles || []).filter((o, i) => !(i % 4));
   c.set('misa_ok');
+  ponerIglesiaDespues(c.escena);
   await c.negro(false, 900);
-  await c.decir('La gente sale despacio. La iglesia se queda casi vacía.', L('mateo', 'Puedo ver la iglesia antes de irme.'));
+  await c.decir('La gente sale despacio. Se quedan unos cuantos rezando.', 'El mayordomo se queda junto al libro de la cofradía, como cuidándolo.');
   PM.guardar();
+}
+
+function ponerIglesiaDespues(s) {
+  if (!f('misa_ok')) return;
+  const m = s.npcs.mayordomo;
+  if (m && !m.muerto) { if (f('mayordomo_sacristia')) m.quitar(); else { m.sprite.setPosition(470, 236); m.setDir('down'); } }
+  if (!s.npcs.cerera) {
+    const ce = s.crearNPC({ id: 'cerera', k: 'cofrade_m', x: 404, y: 166, dir: 'up', hablar: c => veladoraGabriel(c) });
+    s.time.addEvent({ delay: 3200, loop: true, callback: () => { if (!ce.muerto && !s.bloqueado) ce.setDir(ce.dir === 'up' ? 'left' : 'up'); } });
+  }
+}
+async function veladoraGabriel(c) {
+  if (f('veladora_gabriel')) return c.decir(L('cofrade', 'Su veladora sigue prendida, joven. Las de los niños duran mucho.'));
+  await c.decir(L('cofrade', 'Buenos días, hermano. ¿Le prende una veladora a alguien?'));
+  const r = await c.elegir('¿Prender una veladora?', ['Por Gabriel.', 'No, gracias.'], 'mateo');
+  if (r) return c.decir(L('cofrade', 'Como guste. Aquí van a estar.'));
+  await c.decir('Mateo prende una veladora en el estante, abajo, a la orilla.', L('cofrade', '¿Gabriel? Ah... el niño del dos mil.'));
+  c.sonido('latido');
+  await c.esperar(500);
+  c.destello('rgba(0,0,0,.6)', 500);
+  await c.decir('Todas las veladoras del estante se apagan al mismo tiempo, como si alguien hubiera soplado.', 'Todas menos la de Gabriel.');
+  await c.decir(L('cofrade', '...Es la corriente, hermano. Esta iglesia es muy fría.'), 'La cofrade las vuelve a prender, una por una, sin mirarte.');
+  c.set('veladora_gabriel');
 }
 
 PM.MAPAS.iglesia = {
@@ -144,10 +181,21 @@ PM.MAPAS.iglesia = {
   npcs: [
     { id: 'padre', k: 'padre', x: 160, y: 168, dir: 'down', hablar: async c => {
       if (!f('misa_ok')) return;
+      if (f('hablo_padre')) return c.decir(L('padre', 'Que Dios te acompañe, hijo. Y descansa: te ves cansado.'));
       await c.decir(L('padre', 'Tú eres el hijo de la doctora. Bienvenido, hijo.'), L('mateo', '¿La conoció?'),
         L('padre', 'Todos la conocimos. Era muy... dedicada.'), L('padre', 'Hoy en la noche es la novena. Pero la novena es nomás para los de la cofradía, ¿eh?'));
+      c.set('hablo_padre');
+      const m = c.npc('mayordomo');
+      if (m && !m.muerto && !f('mayordomo_sacristia')) {
+        await c.decir(L('padre', 'Don Ramiro, ¿me trae las velas de la novena de la sacristía?'), L('mayordomo', 'Voy, padre.'));
+        await m.mover(500, 130, 60);
+        c.sonido('puerta');
+        await m.desvanecer(300); m.quitar();
+        c.set('mayordomo_sacristia');
+        await c.decir(L('mateo', 'Dejó solo el libro.'));
+      }
     } },
-    { id: 'mayordomo', k: 'mayordomo', x: 470, y: 232, dir: 'up', hablar: async c => {
+    { id: 'mayordomo', k: 'mayordomo', x: 470, y: 232, dir: 'up', si: () => !f('mayordomo_sacristia'), hablar: async c => {
       if (!f('misa_ok')) return;
       await c.decir(L('mayordomo', '¿Le gustó el pan, joven? Lo hicieron las señoras de la cofradía.'), L('mateo', '¿Por qué me guardaron lugar?'),
         L('mayordomo', 'Porque es de aquí. Aunque se haya ido.'), L('mayordomo', 'Al rato salen a buscar al muchacho de doña Mari. Usted debería ir. Por el pueblo.'));
@@ -161,19 +209,40 @@ PM.MAPAS.iglesia = {
       c.pista('exvoto');
     } },
     { x: 480, y: 194, w: 42, h: 28, fn: async c => {
+      if (f('misa_ok') && !f('mayordomo_sacristia')) return c.decir(L('mayordomo', 'Eso es de la cofradía, joven.'), 'El mayordomo pone la mano encima del libro. Sonríe.', L('mateo', 'Si el padre lo distrajera...'));
       await c.decir('El libro de la cofradía, abierto sobre una mesita. La lista de cargos de este año, con letra bonita.',
         'Mayordomo, diputados, cereros... todos apellidos que ya oíste en el pueblo.', 'Hojeas para atrás. 2003, 2002, 2001... La página del 2000 está arrancada. Quedó el filito de papel.');
       c.pista('libro');
     } },
-    { x: 482, y: 96, w: 36, h: 26, fn: c => { c.sonido('latido'); return c.decir('La puerta de la sacristía. Cerrada con llave.', 'Del otro lado alguien reza en voz baja, solo. Repite lo mismo, una y otra vez.'); } },
+    { x: 482, y: 96, w: 36, h: 26, fn: async c => {
+      c.sonido('latido');
+      if (f('mayordomo_sacristia') && !f('oyo_sacristia')) {
+        await c.decir('Mateo pega la oreja a la puerta de la sacristía. El mayordomo habla con alguien. En voz baja.',
+          L('mayordomo', '...sí, ya llegó. Igualito a su papá.'), L('mayordomo', 'No, no sabe nada. La doctora no le dijo.'), L('mayordomo', 'Esta noche le damos al muchacho. Y luego... ya veremos.'));
+        await c.decir(L('mateo:miedo', '¿Al muchacho? ¿A Kevin?'));
+        c.set('oyo_sacristia'); c.pista('sacristia');
+        return;
+      }
+      return c.decir('La puerta de la sacristía. Cerrada con llave.', 'Del otro lado alguien reza en voz baja, solo. Repite lo mismo, una y otra vez.');
+    } },
     { x: 276, y: 154, w: 88, h: 28, fn: async c => {
       await c.decir('Detrás del altar, San Miguel levanta la espada. Con el pie pisa a un dragón.',
         'Es un dragón raro: flaco, de pelo largo, con los brazos muy largos. Baja de cabeza, como si saliera de un agujero.');
       await c.decir(L('mateo:miedo', 'Es igual. Es igual a lo que salió de la mina.'));
       c.pista('dragon');
     } },
-    { x: 540, y: 196, w: 64, h: 20, fn: c => c.decir('El confesionario. Adentro hay una veladora apagada y un rosario de cuentas moradas.') },
+    { x: 540, y: 196, w: 64, h: 20, fn: async c => {
+      if (!f('misa_ok') || f('aviso_confesionario')) return c.decir('El confesionario. Adentro hay una veladora apagada y un rosario de cuentas moradas.');
+      await c.decir('Mateo se asoma al confesionario. Del otro lado de la rejilla hay alguien. Respira rápido.');
+      await c.decir(L('mujer', 'No voltee. No diga nada.'), L('mujer', 'No se coma nada de lo que le dejen en la puerta. Y no vaya a la novena.'),
+        L('mateo', '¿Quién es usted?'), L('mujer', 'Su mamá me hizo prometer que si usted volvía...'), L('mujer', '...Váyase del pueblo, Mateo. Hoy.'));
+      c.sonido('puerta');
+      await c.decir('La puertita del otro lado se abre y se cierra. Cuando Mateo se asoma, ya no hay nadie.', 'Huele a alcohol. Como de hospital.');
+      await c.decir(L('mateo', 'La enfermera.'));
+      c.set('aviso_confesionario'); c.pista('aviso');
+    } },
   ],
+  vida: s => ponerIglesiaDespues(s),
   alEntrar: async c => {
     if (f('misa_ok')) return;
     c.musica(null, 0, true);
@@ -193,12 +262,59 @@ PM.MAPAS.iglesia = {
     if (!domDia()) return;
     for (const [k, x, y] of TIANGUIS) c1(s, k, x, y);
     pb(s, 'g_senora_canasta', 330, 612); pb(s, 'g_joven_gorra', 940, 612);
-    pb(s, 'g_viejo_baston', 400, 560); pb(s, 'g_abuela_bolsa', 700, 650); pb(s, 'g_abuela_bolsa', 860, 600);
+    pb(s, 'g_viejo_baston', 1110, 486);
+  };
+  // el tianguis vivo: marchantes que caminan entre los puestos y vendedores que pregonan
+  const vidaSabado = P.vida;
+  P.vida = s => {
+    if (vidaSabado) vidaSabado(s);
+    if (!domDia()) return;
+    const F = PM.Figurante;
+    const RUTAS = [
+      [[300, 690], [520, 690], [700, 700], [880, 690], [1060, 690]],
+      [[1100, 600], [960, 690], [760, 700], [560, 690], [380, 690]],
+      [[200, 560], [300, 520], [470, 470], [560, 540], [470, 690]],
+      [[1180, 380], [1060, 480], [1000, 690], [820, 690]],
+      [[640, 320], [800, 330], [1000, 320], [1120, 330]],
+      [[150, 330], [300, 330], [500, 320], [640, 320]],
+    ];
+    const TIPOS = ['abuela_bolsa', 'senora_canasta', 'viejo_baston', 'joven_gorra', 'abuela_bolsa', 'senora_canasta'];
+    RUTAS.forEach((ruta, i) => {
+      const k = TIPOS[i];
+      const m = new F(s, { id: 'marchante' + i, x: ruta[0][0], y: ruta[0][1], cuadro: k });
+      let tramo = 0, dirRuta = 1, espera = Math.random() * 2000;
+      const vel = 0.028 + (i % 3) * 0.006;
+      m.vida = (t, dt) => {
+        if (espera > 0) { espera -= dt; return; }
+        const nxt = ruta[tramo + dirRuta] || ruta[tramo - dirRuta];
+        if (!ruta[tramo + dirRuta]) dirRuta *= -1;
+        const [tx, ty] = ruta[tramo + dirRuta];
+        const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
+        if (d < 2) { tramo += dirRuta; espera = 600 + Math.random() * 2600; m.sprite.y = Math.round(m.sprite.y); return; }
+        const st = Math.min(d, vel * dt);
+        m.sprite.x += dx / d * st; m.sprite.y += dy / d * st;
+        // pasitos: rebote de un pixel, de frente o de espaldas según hacia dónde camina
+        m.cuadro(dy < -Math.abs(dx) * 0.5 ? k + '_sentado' : k, dx < 0);
+        m.sprite.y += (Math.floor(t / 180) % 2 ? -0.6 : 0.6) * 0.5;
+      };
+    });
+    // pregones
+    const PREGONES = [[330, 590, '¡Ruda, pirul, árnica!'], [470, 590, '¡Mango con chile!'], [940, 590, '¡Lleve sus películas!'], [820, 600, '¡Tortillas de comal!'], [1040, 520, '¡Elotes, esquites!'], [470, 590, '¡Pásele, marchanta!']];
+    let n = 0;
+    s.time.addEvent({ delay: 2600, loop: true, callback: () => {
+      if (!domDia()) return;
+      const [x, y, t] = PREGONES[n++ % PREGONES.length];
+      const tx = s.add.text(x, y, t, { fontFamily: 'monospace', fontSize: '8px', color: '#fff6dc', backgroundColor: 'rgba(30,18,12,0.75)', padding: { x: 3, y: 2 } }).setOrigin(0.5, 1).setDepth(9000).setResolution(2);
+      s.tweens.add({ targets: tx, y: y - 14, alpha: { from: 1, to: 0 }, delay: 1300, duration: 900, onComplete: () => tx.destroy() });
+    } });
   };
   P.solidos.push([298, 622, 64, 20, domDia], [905, 622, 70, 20, domDia], [438, 622, 64, 20, domDia], [792, 626, 56, 16, domDia], [1021, 546, 38, 14, domDia]);
   Object.assign(P.spawns, { iglesia: [640, 300, 'down'], panteon: [24, 264, 'right'], escuela: [1240, 264, 'left'] });
   P.npcs = P.npcs || []; P.inter = P.inter || []; P.disparadores = P.disparadores || [];
-  P.npcs.push({ id: 'mari', k: 'mama_kevin', x: 640, y: 600, dir: 'down', si: () => domDia() && f('misa_ok') && !f('kevin_ok'), hablar: async c => {
+  // el mayordomo del sábado no está afuera el domingo: está en la iglesia
+  for (const n of P.npcs) if (n.id === 'mayordomo') { const si = n.si; n.si = () => (si ? si() : true) && !f('domingo'); }
+  P.npcs.push({ id: 'mari', k: 'mama_kevin', x: 560, y: 560, dir: 'down', si: () => domDia() && !f('kevin_ok'), hablar: async c => {
+    if (!f('misa_ok')) return c.decir(L('mama_kevin', 'Buenos días, joven. Voy a misa, a pedirle a San Miguel por mi muchacho.'), L('mama_kevin', 'Al rato que salga le platico.'));
     if (f('hablo_mari')) return c.decir(L('mama_kevin', 'Al rato salimos, joven. Por el callejón del Barrio Viejo. Ojalá vaya.'));
     await c.decir(L('mama_kevin', 'Joven, ¿ya vio a mi muchacho? Kevin. Diecisiete años.'), 'Te da un volante. La foto de Kevin está borrosa de tanto fotocopiarla.');
     await c.dar('volante');
@@ -220,7 +336,7 @@ PM.MAPAS.iglesia = {
         L('marchanta', 'Y de repente, después de la fiesta, ¡pum! Todo se calmó de golpe. Nadie sabe por qué.'), L('marchanta', '¿Una de terror? Esta está buena.'));
       c.pista('calma');
     } },
-    { x: 380, y: 530, w: 40, h: 40, si: domDia, fn: async c => {
+    { x: 1090, y: 456, w: 40, h: 40, si: domDia, fn: async c => {
       await c.decir('Un señor viejo, sentado a la sombra con su bastón. Te mira mucho rato.', L('marchanta', 'Tú eres el de la doctora. Se te nota en los ojos.'),
         L('marchanta', 'Tu mamá vacunó a medio pueblo. Casa por casa. Era buena gente...'), L('marchanta', '...aunque preguntaba mucho.'));
       c.pista('vacunas');
@@ -237,7 +353,7 @@ PM.MAPAS.iglesia = {
   P.salidas.push(
     { x: 0, y: 236, w: 10, h: 56, a: 'panteon', sp: 'inicio', si: () => domDia() && f('hablo_mari') },
     { x: 0, y: 398, w: 10, h: 72, a: 'monte_dia', sp: 'inicio', si: () => domDia() && f('panteon_ok') && !f('kevin_ok') },
-    { x: 1262, y: 236, w: 18, h: 56, a: 'escuela', sp: 'inicio', si: () => domDia() && f('kevin_ok') && !f('escuela_ok') },
+    { x: 1262, y: 236, w: 18, h: 56, a: 'zona_escolar', sp: 'inicio', si: () => (domDia() && f('kevin_ok') && !f('escuela_ok')) || f('escuela_libre') },
     { x: 0, y: 398, w: 10, h: 72, a: 'orilla', sp: 'inicio', si: () => f('novena_sale') && !f('novena_fin') },
   );
   const entrarSabado = P.alEntrar;
@@ -250,44 +366,71 @@ PM.MAPAS.iglesia = {
 }
 
 // ---------- Bloque 14: el panteón ----------
-const TUMBAS = [[200, 230, 'tumba_azul'], [380, 230, 'tumba_azul'], [150, 330, 'cruz_fierro'], [220, 420, 'tumba_azul'], [380, 420, 'tumba_azul'],
-  [620, 440, 'tumba_azul'], [700, 450, 'cruz_fierro'], [640, 230, 'cruz_fierro'], [860, 430, 'tumba_azul']];
+// Se llega por la calle de abajo y se entra por el arco. Tumbas en filas a los dos lados del andador.
+const P_FILAS = [220, 282, 392, 452, 512];
+const P_ESPECIALES = { gabriel: [302, 282], m80a: [760, 282], m80b: [760, 452], fosa: [640, 400] };
+const TUMBAS = (() => {
+  let seed = 7; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = [];
+  for (const y of P_FILAS) for (const xs of [[96, 410], [566, 890]]) for (let x = xs[0]; x <= xs[1]; x += 62) {
+    if (Math.abs(x - P_ESPECIALES.gabriel[0]) < 40 && y === 282) continue;
+    if (x > 690 && x < 830 && (y === 282 || y === 452)) continue;
+    if (y === 392 && x > 600 && x < 700) continue;
+    const t = r();
+    out.push([x + Math.round(r() * 10 - 5), y, t < 0.5 ? 'tumba_azul' : t < 0.85 ? 'cruz_fierro' : 'tumba_nino', r()]);
+  }
+  return out;
+})();
 PM.MAPAS.panteon = {
-  w: 960, h: 540,
+  w: 960, h: 640,
   dibujar: s => {
-    if (!s.textures.exists('panteon_fondo')) {
-      const tx = s.textures.createCanvas('panteon_fondo', 960, 540), c = tx.context;
+    if (!s.textures.exists('panteon_fondo2')) {
+      const tx = s.textures.createCanvas('panteon_fondo2', 960, 640), c = tx.context;
       c.imageSmoothingEnabled = false;
       const src = k => s.textures.get('c1_suelo_' + k).getSourceImage();
-      c.fillStyle = c.createPattern(src('panteon_tierra'), 'repeat'); c.fillRect(0, 0, 960, 540);
+      c.fillStyle = c.createPattern(src('panteon_tierra'), 'repeat'); c.fillRect(0, 0, 960, 640);
       c.fillStyle = c.createPattern(src('panteon_cemento'), 'repeat');
-      c.fillRect(448, 150, 64, 390); c.fillRect(80, 290, 800, 48);
+      c.fillRect(448, 120, 64, 440); c.fillRect(70, 300, 820, 40);
+      // la calle de afuera
+      c.fillStyle = c.createPattern(src('panteon_cemento'), 'repeat'); c.fillRect(0, 566, 960, 74);
+      c.fillStyle = 'rgba(30,22,14,0.35)'; c.fillRect(0, 566, 960, 74);
+      // bardas de los lados y de abajo
+      const muro = (x, y, w, h) => { c.fillStyle = '#7d5a3c'; c.fillRect(x, y, w, h); c.fillStyle = '#9a7350'; c.fillRect(x + 2, y + 2, w - 4, 4); c.fillStyle = '#5a3e28'; c.fillRect(x, y + h - 3, w, 3); };
+      muro(0, 60, 14, 506); muro(946, 60, 14, 506); muro(0, 548, 430, 18); muro(530, 548, 430, 18);
       tx.refresh();
     }
-    img(s, 'panteon_fondo', 0, 0, -1000, 0, 0);
-    for (let x = 48; x < 960; x += 96) c1(s, 'barda_adobe', x, 60);
+    img(s, 'panteon_fondo2', 0, 0, -1000, 0, 0);
+    for (let x = 48; x < 960; x += 96) c1(s, 'barda_adobe', x, 64);
     c1(s, 'cripta', 480, 150);
-    c1(s, 'arco_panteon', 480, 548, 560);
-    c1(s, 'tumbas_1980', 760, 262); c1(s, 'tumbas_1980', 760, 400);
-    c1(s, 'tumba_nino', 300, 300);
-    // flores frescas en la tumba de Gabriel
-    const g = s.add.graphics().setDepth(301);
-    for (const [fx, fy, col] of [[292, 298, 0xf0a020], [298, 300, 0xffffff], [306, 297, 0xf0a020], [312, 300, 0xd02a2a]]) g.fillStyle(0x2a5a20).fillRect(fx, fy - 4, 1, 5).fillStyle(col).fillRect(fx - 1, fy - 6, 3, 3);
-    for (const [x, y, k] of TUMBAS) c1(s, k, x, y);
-    c1(s, 'fosa', 620, 312);
-    c1(s, 'arbol_seco2', 110, 190); c1(s, 'arbol_seco2', 880, 170); c1(s, 'pasto_agave', 560, 140); c1(s, 'pasto_agave', 90, 470);
+    c1(s, 'arco_panteon', 480, 572, 572);
+    c1(s, 'tumbas_1980', P_ESPECIALES.m80a[0], P_ESPECIALES.m80a[1]); c1(s, 'tumbas_1980', P_ESPECIALES.m80b[0], P_ESPECIALES.m80b[1]);
+    c1(s, 'tumba_nino', P_ESPECIALES.gabriel[0], P_ESPECIALES.gabriel[1]);
+    c1(s, 'fosa', P_ESPECIALES.fosa[0], P_ESPECIALES.fosa[1]);
+    const g = s.add.graphics().setDepth(600);
+    const flores = (x, y, n, d) => { const gg = s.add.graphics().setDepth(d); for (let i = 0; i < n; i++) { const fx = x - 8 + i * 4, col = [0xf0a020, 0xf7c040, 0xffffff, 0xd02a2a, 0x9a3ab0][(x + i) % 5]; gg.fillStyle(0x2a5a20).fillRect(fx, y - 4, 1, 5).fillStyle(col).fillRect(fx - 1, y - 7, 3, 3); } };
+    for (const [x, y, k, r] of TUMBAS) {
+      c1(s, k, x, y);
+      if (r > 0.45) flores(x, y + 2, 2 + Math.floor(r * 4), y + 1);
+      if (r > 0.8) { const v = s.add.rectangle(x + 10, y, 3, 5, 0xeee6d0).setOrigin(0.5, 1).setDepth(y + 2); const fl = s.add.rectangle(x + 10, y - 5, 2, 3, 0xffb040).setOrigin(0.5, 1).setDepth(y + 3); s.tweens.add({ targets: fl, alpha: 0.5, duration: 220, yoyo: true, repeat: -1 }); }
+    }
+    flores(P_ESPECIALES.gabriel[0], P_ESPECIALES.gabriel[1] + 2, 5, 300);
+    for (const [x, y] of [[110, 180], [880, 170], [560, 560], [40, 520]]) c1(s, 'arbol_seco2', x, y);
+    for (const [x, y] of [[560, 140], [90, 470], [890, 540], [400, 160], [240, 560], [700, 560]]) c1(s, 'pasto_agave', x, y);
+    // gente visitando a sus muertos
+    pb(s, 'g_abuela_bolsa_sentado', 214, 410); pb(s, 'g_senora_canasta_sentado', 846, 236); pb(s, 'g_viejo_baston', 380, 470);
+    pb(s, 'g_perro_dormido', 900, 610);
   },
-  solidos: [[0, 0, 960, 66], [0, 0, 12, 540], [948, 0, 12, 540], [0, 528, 430, 12], [530, 528, 430, 12],
-    [446, 96, 68, 56], [705, 238, 112, 26], [705, 376, 112, 26], [286, 284, 30, 18], [594, 296, 52, 18],
-    ...TUMBAS.map(([x, y]) => [x - 14, y - 14, 28, 14])],
-  spawns: { inicio: [480, 506, 'up'] },
+  solidos: [[0, 0, 960, 66], [0, 60, 14, 506], [946, 60, 14, 506], [0, 548, 430, 18], [530, 548, 430, 18], [0, 636, 960, 4],
+    [446, 96, 68, 56], [704, 266, 112, 18], [704, 436, 112, 18], [288, 268, 30, 16], [614, 386, 52, 16],
+    ...TUMBAS.map(([x, y]) => [x - 12, y - 14, 24, 14])],
+  spawns: { inicio: [480, 604, 'up'] },
   musica: null,
   amb: 'tarde',
-  luz: () => ({ a: 0.18, color: 0x302820, r: 0, luces: [] }),
-  lugares: [{ t: 'Panteón municipal', x: 0, y: 0, w: 960, h: 540 }],
-  salidas: [{ x: 430, y: 530, w: 100, h: 10, a: 'plaza', sp: 'panteon' }],
+  luz: () => ({ a: 0.16, color: 0x302820, r: 0, luces: [] }),
+  lugares: [{ t: 'Panteón municipal', x: 0, y: 0, w: 960, h: 560 }],
+  salidas: [{ x: 0, y: 568, w: 10, h: 68, a: 'plaza', sp: 'panteon' }, { x: 950, y: 568, w: 10, h: 68, a: 'plaza', sp: 'panteon' }],
   npcs: [
-    { id: 'enterrador', k: 'enterrador', x: 652, y: 300, dir: 'left', hablar: async c => {
+    { id: 'enterrador', k: 'enterrador', x: 676, y: 404, dir: 'left', hablar: async c => {
       if (f('hablo_enterrador')) return c.decir(L('enterrador', 'Aquí ando, joven. Siempre hay trabajo.'));
       await c.decir(L('enterrador', 'El hijo de la doctora. Ya me habían dicho que andaba por aquí.'), L('mateo', '¿Para quién es esa fosa?'),
         L('enterrador', 'Uno nunca sabe, joven. Mejor tenerla lista.'));
@@ -299,25 +442,27 @@ PM.MAPAS.panteon = {
     } },
   ],
   inter: [
-    { x: 280, y: 296, w: 40, h: 30, fn: async c => {
+    { x: 282, y: 268, w: 40, h: 34, fn: async c => {
       await c.decir('Una tumba chiquita, de niño. La cruz es de fierro pintado de azul.', '"Gabriel, 1992–2000. Te esperamos."', 'Tiene flores frescas: cempasúchil, nube, una rosa roja.');
       await c.decir(L('mateo:triste', 'Te esperamos...'), L('mateo', '¿Quién lo espera? ¿A dónde?'));
       c.set('vio_tumba'); if (f('hablo_enterrador')) c.set('panteon_ok');
     } },
-    { x: 700, y: 262, w: 120, h: 24, fn: async c => {
+    { x: 704, y: 266, w: 112, h: 32, fn: async c => {
       await c.decir('Una fila de tumbas iguales, todas de 1980.', 'Agosto, agosto, septiembre, septiembre, octubre, noviembre...');
       if (tiene('cuaderno')) await c.decir(L('mateo:miedo', 'De agosto a noviembre del ochenta. Los mismos meses de los expedientes que faltan en la clínica.'));
       c.pista('tumbas80');
     } },
-    { x: 446, y: 150, w: 68, h: 20, fn: async c => {
+    { x: 446, y: 150, w: 68, h: 22, fn: async c => {
       await c.decir('La cripta de las familias fundadoras. Tiene un escudo labrado en la piedra:', 'San Miguel con la espada. Pero la espada no apunta al cielo: apunta hacia abajo. Hacia la tierra.');
       c.pista('escudo');
     } },
+    { x: 196, y: 384, w: 36, h: 34, fn: c => c.decir('Una señora le limpia la tumba a alguien con un trapo. No levanta la cara.', '"Ya mero, mijo. Ya mero te toca", le dice a la tumba.') },
+    { x: 362, y: 444, w: 36, h: 34, fn: c => c.decir('Un señor viejo con su bastón, parado frente a una cruz sin nombre.', '"Mi hermano", dice. "Del ochenta. Se lo llevó el monte. Bueno... eso dicen."') },
   ],
   alEntrar: async c => {
     if (f('panteon_visto')) return;
     c.set('panteon_visto');
-    await c.decir('El panteón está en la loma del Barrio Viejo. Desde aquí se ve todo el monte.');
+    await c.decir('El panteón está en la loma del Barrio Viejo. Desde la puerta se ve todo el monte.', 'Domingo: hay gente visitando a sus muertos.');
   },
 };
 
@@ -437,7 +582,7 @@ PM.MAPAS.escuela = {
   amb: 'interior',
   luz: () => ({ a: 0.35, color: 0x14100c, r: 90, luces: [[320, 60, 200]] }),
   lugares: [{ t: 'Escuela primaria "Benito Juárez"', x: 0, y: 0, w: 640, h: 400 }],
-  salidas: [{ x: 296, y: 390, w: 48, h: 10, a: 'plaza', sp: 'escuela', si: () => f('escuela_ok') }],
+  salidas: [{ x: 296, y: 390, w: 48, h: 10, a: 'escuela_pb', sp: '2a' }],
   npcs: [
     { id: 'maestra', k: 'maestra', x: 380, y: 170, dir: 'down', hablar: async c => {
       if (f('hablo_maestra')) return c.decir(L('maestra', 'Cuídate, Mateo. Y no le digas a nadie que te abrí, ¿eh?'));
@@ -462,8 +607,7 @@ PM.MAPAS.escuela = {
   alEntrar: async c => {
     if (f('escuela_vista')) return;
     c.set('escuela_vista');
-    await c.decir('La escuela está cerrada por la pandemia. La maestra vive al lado: te vio por la ventana y te abrió el salón.');
-    await c.decir(L('maestra', 'Mateo Álvarez. Ya estás grande. Pásale.'));
+    await c.decir('El salón de segundo. Las sillas están arriba de las mesas, como las dejaron en marzo.', L('maestra', 'Pásale, Mateo. Mira, todavía está el pupitre de tu hermano.'));
   },
 };
 async function terminarEscuela(c) {
@@ -550,12 +694,21 @@ async function novenaOrilla(c) {
 
 async function atrapado(c, rezo) {
   rezo?.stop();
-  c.sonido('susto');
-  await c.decir(L('cofrade', '¿Quién anda ahí?'), 'La luz de una vela te da en la cara.');
-  await c.negro(true, 600);
-  PM.estado.san = Math.max(0, PM.san() - 15);
-  c.set('novena_fin'); c.set('novena_visto_por_ellos');
   c.finPatrulla();
+  for (const n of Object.values(c.escena.npcs)) if (n.id && n.id.startsWith('nv_') && !n.muerto) n.setDir('down');
+  c.sonido('susto');
+  await c.decir(L('cofrade', '¿Quién anda ahí?'), 'La luz de una vela te da en la cara. Toda la fila se detiene y voltea.');
+  await c.decir(L('mayordomo', 'Ah. Es usted, joven.'), L('mayordomo', 'Esto todavía no es para usted. Pero ya va a ser.'), 'Alguien te pone una mano en el hombro. Huele a cera y a tierra mojada.');
+  await c.negro(true, 900);
+  PM.estado.san = Math.max(0, PM.san() - 15);
+  await c.decir('No recuerdas cómo bajaste del monte.');
+  const r = await c.elegir('Te descubrieron. ¿Qué quieres hacer?', ['Intentarlo otra vez (desde el principio del camino).', 'Seguir con la historia: despertar en casa.']);
+  if (r === 0) {
+    c.escena.patrulla = null;
+    PM.estado.flags.novena_arriba = false;
+    return c.irA('orilla', 'inicio');
+  }
+  c.set('novena_fin'); c.set('novena_visto_por_ellos');
   c.irA('recamara', 'cama');
 }
 

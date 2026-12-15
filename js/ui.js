@@ -201,6 +201,17 @@ function titulo(hayPartida) {
     const fin = v => { el.hidden = true; capa = null; r(v); };
     $('btnNueva').onclick = () => fin('nueva');
     $('btnContinuar').onclick = () => fin('continuar');
+    // menú de escenas
+    const lista = $('listaEscenas'), panel = $('escenas');
+    lista.innerHTML = '';
+    (PM.ESCENAS || []).forEach((e, i) => {
+      const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = `${i + 1}. ${e.titulo}`;
+      b.onclick = () => { panel.hidden = true; fin('escena:' + i); };
+      lista.appendChild(b);
+    });
+    panel.hidden = true;
+    $('btnEscenas').onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) lista.firstChild?.focus(); };
+    $('btnEscenasCerrar').onclick = () => { panel.hidden = true; $('btnEscenas').focus(); };
   });
 }
 

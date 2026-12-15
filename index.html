@@ -120,6 +120,11 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
   body.ocupado .tactil{display:none}
 }
 @media (prefers-reduced-motion:reduce){#dSigue,#cSigue{animation:none}#negro,#tarjeta{transition:none}#destello.ver{animation:none}}
+  #escenas { position: absolute; inset: 5% 6%; z-index: 60; padding: 14px 16px; background: rgba(8,6,12,0.96); border: 2px solid #5a1030; overflow-y: auto; text-align: left; }
+  #escenas p { margin: 4px 0 8px; }
+  #listaEscenas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  #listaEscenas .btn { font-size: 12px; padding: 6px 8px; text-align: left; }
+  @media (max-width: 640px) { #listaEscenas { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -170,7 +175,9 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
     <div class="fila">
       <button id="btnNueva" class="btn" type="button">Nueva partida</button>
       <button id="btnContinuar" class="btn" type="button" hidden>Continuar</button>
+      <button id="btnEscenas" class="btn" type="button">Escenas</button>
     </div>
+    <div id="escenas" hidden><p>Elige desde dónde jugar. Empiezas con todo lo que Mateo ya tendría en ese momento.</p><div id="listaEscenas"></div><button id="btnEscenasCerrar" class="btn" type="button">Volver</button></div>
     <p>Flechas o WASD para caminar · Z, Espacio o Enter para examinar · X para tus cosas. En el teléfono: arrastra para caminar y usa los botones.</p>
   </div>
 
@@ -197,6 +204,8 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 <script src="js/cine_mina.js"></script>
 <script src="js/cine_iglesia.js"></script>
 <script src="js/domingo.js"></script>
+<script src="js/escuela.js"></script>
+<script src="js/escenas.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/motor.js"></script>
 <script>

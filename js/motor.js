@@ -101,6 +101,7 @@ class Carga extends Phaser.Scene {
     for (const k of PM.PIEZAS_CAP1) this.load.image('c1_' + k, `assets/cap1/${k}.png`);
     PM.cargarCineMina(this);
     PM.cargarCineIglesia(this);
+    PM.cargarEscuela(this);
     this.load.on('progress', p => { const el = document.getElementById('carga'); if (el) el.textContent = `Cargando el pueblo… ${Math.round(p * 100)}%`; });
   }
   create() {
@@ -629,6 +630,12 @@ PM.mostrarTitulo = async (sndIntro) => {
   const v = await PM.ui.titulo(!!guardada);
   PM.audio.iniciar();
   g.scene.stop('Titulo');
+  if (typeof v === 'string' && v.startsWith('escena:')) {
+    const i = +v.split(':')[1], e = PM.ESCENAS[i];
+    PM.estado = PM.estadoEscena(i);
+    g.scene.start('Mundo', { mapa: e.mapa, spawn: e.spawn });
+    return;
+  }
   if (v === 'continuar' && guardada) {
     PM.estado = guardada;
     g.scene.start('Mundo', { mapa: guardada.mapa, pos: guardada.x != null ? { x: guardada.x, y: guardada.y, dir: guardada.dir } : null, spawn: 'inicio' });

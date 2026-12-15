@@ -67,6 +67,7 @@ PM.HABLANTES = {
   nino_verde: { n: 'Niño de la playera verde' },
   nina: { n: 'Niña' },
   senora: { n: 'Señora' },
+  mujer: { n: 'Voz detrás de la rejilla' },
   senor: { n: 'Señor del periódico' },
   tia: { n: 'Tía Chayo', r: { neutral: 11 } },
   chuy: { n: 'Don Chuy', r: { neutral: 12 } },

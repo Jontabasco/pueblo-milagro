@@ -394,5 +394,5 @@ function dibujarEntrada(scene) {
   enBosque(scene, r, (x, y) => y < 236 || (x > 340 && x < 940), 0.4);
 }
 
-Object.assign(PM.arte, { dibujarPlaza, dibujarCarretera, dibujarEntrada, gentePlaza, plazaSolidos, lucesPlaza, pz });
+Object.assign(PM.arte, { dibujarPlaza, dibujarCarretera, dibujarEntrada, gentePlaza, plazaSolidos, lucesPlaza, pz, suelo, parche, manchas, bordeOscuro, arbolesAtras });
 }

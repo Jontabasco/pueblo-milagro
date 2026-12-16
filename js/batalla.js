@@ -87,10 +87,11 @@ PM.batalla = (clave, op = {}) => async api => {
     if (escudo) { escudo = false; await api.msg(txt); await api.msg('Pero el golpe no llega. Algo lo desvía.'); return false; }
     if (Math.random() > (m.d.punteria ?? 0.9)) { await api.msg(txt.replace(/\.$/, '') + '... pero Mateo se agacha a tiempo.'); return false; }
     let d = azar(a.dano); if (defensa) d = Math.ceil(d * (a.fuerte ? 0.25 : 0.5));
+    d = PM.recibido(d);
     await api.dano(d);
     await api.msg(txt + (defensa ? (a.fuerte ? ' Mateo lo vio venir y casi no le hace nada.' : ' Mateo aguanta.') : ''));
     if (a.san) PM.estado.san = Math.max(0, PM.san() - a.san);
-    if (a.sangra && Math.random() < a.sangra && !PM.flag('sangrado')) { PM.estado.flags.sangrado = true; await api.msg('La herida no deja de sangrar.'); }
+    if (a.sangra && Math.random() < a.sangra * PM.stats().sangrado && !PM.flag('sangrado')) { PM.estado.flags.sangrado = true; await api.msg('La herida no deja de sangrar.'); }
     if (h.pv <= 0) { await api.msg('Mateo cae. Todo se pone negro.'); return true; }
     return false;
   };
@@ -110,7 +111,11 @@ PM.batalla = (clave, op = {}) => async api => {
     await api.msg(E.emboscada || '¡Se le echa encima antes de que pueda reaccionar!');
     if (await turnoEnemigos()) return terminar('perdido');
   }
+  let regenTurno = -1;
   for (;;) {
+    // equipo: recuperar un poquito de vida al empezar cada turno
+    const rg = PM.stats().regen;
+    if (rg && regenTurno !== S.turno && h.pv < h.max) { regenTurno = S.turno; h.pv = Math.min(h.max, h.pv + rg); vidaHeroe(); }
     const cmds = ['Atacar', 'Defenderse', 'Objeto', PM.san() < 60 ? 'Escuchar (se oye más claro)' : 'Escuchar'];
     if (op.huir !== false && E.huir) cmds.push('Huir');
     const i = await api.elegir(cmds);
@@ -129,7 +134,7 @@ PM.batalla = (clave, op = {}) => async api => {
       await api.msg((w === 'desarmador' ? 'Mateo le tira con el desarmador' : 'Mateo le avienta una piedra') + (vivos().length > 1 ? ` a ${blanco.n.toLowerCase()}.` : '.'));
       if (!escuchando && Math.random() > PUNTERIA[w] * (1 - (blanco.d.esquiva ?? 0))) await api.msg(blanco.d.falla || 'Falla. El golpe se va al aire.');
       else {
-        let d = azar(w === 'desarmador' ? [5, 8] : [3, 6]);
+        let d = azar(w === 'desarmador' ? [5, 8] : [3, 6]) + PM.stats().atq;
         if (escuchando) { d *= 2; escuchando = false; }
         if (E.reglas?.dano) d = await E.reglas.dano(ctx, blanco, d);
         await api.golpeEnemigo();
@@ -166,6 +171,7 @@ PM.batalla = (clave, op = {}) => async api => {
         await api.msg('Mateo enciende la veladora de San Miguel. La llama crece más de lo que debería.');
         for (const m of vivos()) if (m.pv <= 0) await ctx.matar(m);
       } else {
+        PM.estado.pv = h.pv;
         const t = PM.usarCurativo(q);
         h.pv = PM.vida(); vidaHeroe();
         await api.msg(t);
@@ -196,7 +202,7 @@ PM.pelear = async (c, clave, op = {}) => {
   const antes = JSON.parse(JSON.stringify(PM.estado));
   for (;;) {
     const grupo = E.sprites ? E.sprites(op) : null;
-    const r = await c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, fondo: op.fondo || (PM.FONDO_MAPA && PM.FONDO_MAPA[PM.estado.mapa]) || E.fondo, grito: E.grito, grupo, guion: PM.batalla(clave, op) });
+    const r = await c.combate({ heroe: { n: 'Mateo', pv: PM.vida(), max: PM.PV_MAX }, minimo: 0, enemigo: E.sprite, escala: E.escala, tinte: E.tinte, fondo: op.fondo || (PM.FONDO_MAPA && PM.FONDO_MAPA[PM.estado.mapa]) || E.fondo, grito: E.grito, grupo, ...('musica' in E ? { musica: E.musica } : {}), guion: (E.guion || PM.batalla)(clave, op) });
     if (r !== 'perdido' || op.perderSigue) return r;
     await c.negro(true, 900);
     await c.tarjeta('Mateo no se levantó', E.muerte || '', 2400, false);

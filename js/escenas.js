@@ -25,8 +25,8 @@ const E = [
 const noche = ['ne', 'noche', 'cap1_madrugada'];
 E.push({ titulo: 'Lunes · Escuela de noche (desde la reja)', mapa: 'zona_escolar', spawn: 'inicio', base: 15, flags: noche, items: [], pistas: [] });
 E.push({ titulo: 'Lunes · Escuela de noche · primer piso', mapa: 'escuela_pb', spawn: 'escalera', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'siluetas_vistas'], items: ['lista', 'llave_escalera'], pistas: ['lista', 'foto_dir'] });
-E.push({ titulo: 'Lunes · Escuela de noche · el rey de las ratas', mapa: 'escuela_bano', spawn: 'registro', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'p1_noche_vista', 'vio_ficha', 'maestros_abierto', '6a_abierto', 'vio_libreta', 'banos_abierto'], items: ['lista', 'llave_escalera', 'llave_6a', 'llave_azotea', 'libro', 'llavecita', 'llave_banos'], pistas: ['lista', 'foto_dir', 'pizarron', 'libro6a', 'rayitas'] });
-E.push({ titulo: 'Lunes · Escuela de noche · la cisterna', mapa: 'escuela_bano', spawn: 'registro', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'p1_noche_vista', 'vio_ficha', 'maestros_abierto', '6a_abierto', 'vio_libreta', 'banos_abierto', 'registro_abierto', 'rey_ok'], items: ['lista', 'llave_escalera', 'llave_6a', 'llave_azotea', 'libro', 'llavecita', 'llave_banos'], pistas: ['lista', 'foto_dir', 'pizarron', 'libro6a', 'rayitas'] });
+E.push({ titulo: 'Lunes · Escuela de noche · el rey de las ratas', mapa: 'escuela_bano', spawn: 'registro', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'p1_noche_vista', 'vio_ficha', 'maestros_abierto', '6a_abierto', 'vio_libreta', 'banos_abierto'], items: ['lista', 'llave_escalera', 'llave_6a', 'llave_azotea', 'libro', 'llavecita', 'llave_banos', 'escapulario'], pistas: ['lista', 'foto_dir', 'pizarron', 'libro6a', 'rayitas'] });
+E.push({ titulo: 'Lunes · Escuela de noche · la cisterna', mapa: 'escuela_bano', spawn: 'registro', base: 15, flags: [...noche, 'reja_abierta', 'dentro_escuela', 'zona_noche_vista', 'pb_noche_vista', 'dir_abierta', 'dir_vista', 'luz_escalera', 'p1_abierto', 'p1_noche_vista', 'vio_ficha', 'maestros_abierto', '6a_abierto', 'vio_libreta', 'banos_abierto', 'registro_abierto', 'rey_ok'], items: ['lista', 'llave_escalera', 'llave_6a', 'llave_azotea', 'libro', 'llavecita', 'llave_banos', 'flauta', 'escapulario'], cant: { gansito: 1, refresco: 1, vendas: 2, alcohol: 1 }, pistas: ['lista', 'foto_dir', 'pizarron', 'libro6a', 'rayitas'] });
 E.push({ titulo: 'Escuela · recorrido libre (todos los pisos)', mapa: 'zona_escolar', spawn: 'inicio', base: 13, flags: ['escuela_libre', 'escuela_abierta', 'p1_abierto'], items: [], pistas: [], extra: {} });
 PM.ESCENAS = E;
 // estado acumulado hasta la escena i
@@ -36,6 +36,8 @@ PM.estadoEscena = i => {
     for (const fl of E[i].flags) st.flags[fl] = true;
     for (const it of E[i].items || []) if (!st.items.includes(it)) st.items.push(it);
     for (const p of E[i].pistas || []) if (!st.pistas.includes(p)) st.pistas.push(p);
+    if (E[i].cant) st.cant = { ...(st.cant || {}), ...E[i].cant };
+    if (st.items.includes('escapulario')) st.equipo = { cuello: 'escapulario' };
     return st;
   }
   const st = { mapa: E[i].mapa, x: null, y: null, dir: 'up', flags: {}, items: [], pistas: [], pv: 30, san: 100 };

@@ -474,7 +474,7 @@ class Combate extends Phaser.Scene {
   tw(cfg) { return new Promise(r => this.tweens.add({ ...cfg, onComplete: r })); }
   create() {
     this.esc = this.d.cfg.escala || 1;
-    this.add.image(0, 0, this.d.cfg.fondo && this.textures.exists(this.d.cfg.fondo) ? this.d.cfg.fondo : 'fondo_combate').setOrigin(0);
+    this.fondoImg = this.add.image(0, 0, this.d.cfg.fondo && this.textures.exists(this.d.cfg.fondo) ? this.d.cfg.fondo : 'fondo_combate').setOrigin(0);
     // uno o varios enemigos (grupo: [{ sprite, escala, x, y, flip, tinte }])
     const grupo = this.d.cfg.grupo || [{ sprite: this.d.cfg.enemigo || 'criatura_combate', escala: this.esc, x: 320, tinte: this.d.cfg.tinte }];
     this.sombra = this.add.ellipse(320, 262, grupo.length > 1 ? 420 : 170, 18, 0x000000, 0.45);
@@ -499,7 +499,8 @@ class Combate extends Phaser.Scene {
     grupo.forEach((g, i) => { if (g.ata) this.cola(this.grupo[i]); });
     this.cameras.main.fadeIn(400);
     PM.audio.ambiente('combate');
-    PM.musica('02_combate_criatura', 0.6);
+    if ('musica' in this.d.cfg) PM.musica(this.d.cfg.musica, 0.6, !this.d.cfg.musica); else PM.musica('02_combate_criatura', 0.6);
+    this.events.once('shutdown', () => { if (this.latidoEv) this.latidoEv.remove(); });
     // entrada: se levanta del lodo con un alarido
     for (const sp of this.grupo) sp.setAlpha(0).setY(sp.baseY + 38).setScale(0.9 * sp.esc, 0.7 * sp.esc);
     this.time.delayedCall(250, () => {
@@ -509,7 +510,7 @@ class Combate extends Phaser.Scene {
       this.destello(0x5a0a0a, 0.35, 900);
     });
     // respiración irregular y espasmos de dolor
-    this.time.delayedCall(1300, () => { if (this.grupo.length === 1) this.tweens.add({ targets: this.enemigo, scaleY: 1.03 * this.enemigo.esc, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
+    this.time.delayedCall(1300, () => { if (this.grupo.length === 1) this.respira = this.tweens.add({ targets: this.enemigo, scaleY: 1.03 * this.enemigo.esc, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
     const espasmo = () => {
       const vivos = this.grupo.filter(sp => !sp.muerto);
       if (!this.ocupado && vivos.length) {
@@ -641,6 +642,84 @@ class Combate extends Phaser.Scene {
         await this.tw({ targets: this.enemigo, alpha: 0.25, y: 280, angle: -6, duration: 1600, ease: 'Sine.easeIn' });
       },
       sonido: (k, v) => this.sfx(k, v),
+      // ---- para jefes con guion propio (Kevin) ----
+      fondo: k => { if (this.textures.exists(k)) this.fondoImg.setTexture(k); },
+      sprite: (k, esc) => {
+        const sp = this.grupo[0]; if (!this.textures.exists(k)) return;
+        sp.setTexture(k, 0);
+        if (esc) {
+          sp.esc = esc; sp.setScale(esc);
+          if (this.respira) { this.respira.remove(); this.respira = this.tweens.add({ targets: sp, scaleY: 1.03 * esc, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
+          this.sombra.setSize(sp.width * esc * 0.8, 18);
+        }
+      },
+      // se hunde en el agua (no se le puede pegar) / sale en x
+      sumergir: async () => {
+        const sp = this.grupo[0]; this.ocupado = true; if (this.respira) this.respira.pause();
+        this.sfx('quejido', 0.4);
+        await this.tw({ targets: sp, y: sp.baseY + 120, alpha: 0, duration: 900, ease: 'Sine.easeIn' });
+        this.tweens.add({ targets: this.sombra, alpha: 0, duration: 400 });
+      },
+      emerger: async x => {
+        const sp = this.grupo[0];
+        sp.baseX = x; this.baseX = x; sp.setX(x).setY(sp.baseY + 120).setAlpha(0);
+        this.sombra.setX(x);
+        this.cameras.main.shake(400, 0.008); this.sfx('grito_ataque', 0.7);
+        await this.tw({ targets: sp, y: sp.baseY, alpha: 1, duration: 380, ease: 'Back.easeOut' });
+        this.tweens.add({ targets: this.sombra, alpha: 1, duration: 300 });
+        if (this.respira) this.respira.resume();
+        this.ocupado = false;
+      },
+      // burbujas en el agua en estas x (pista de por dónde va a salir)
+      burbujas: xs => {
+        for (const x of xs) for (let k = 0; k < 9; k++) this.time.delayedCall(k * 140 + Math.random() * 100, () => {
+          const b = this.add.circle(x + Phaser.Math.Between(-18, 18), 258, Phaser.Math.Between(2, 5), 0xc8d8d0, 0).setStrokeStyle(1, 0xd8e8e0, 0.9).setDepth(12);
+          this.tweens.add({ targets: b, y: 238, alpha: 0, duration: 700, onComplete: () => b.destroy() });
+        });
+      },
+      // otro enemigo que llega a media pelea; devuelve su índice
+      agregar: async g => {
+        const sp = this.add.sprite(g.x, g.y ?? 262, g.sprite, 0).setOrigin(0.5, 1).setDepth(10 + (g.y ?? 262) / 100).setScale(g.escala ?? 1);
+        sp.baseX = g.x; sp.baseY = g.y ?? 262; sp.esc = g.escala ?? 1; sp.idx = this.grupo.length;
+        if (g.flip) sp.setFlipX(true);
+        this.grupo.push(sp);
+        sp.setAlpha(0).setY(sp.baseY + 20);
+        await this.tw({ targets: sp, alpha: 1, y: sp.baseY, duration: 500, ease: 'Quad.easeOut' });
+        return sp.idx;
+      },
+      // capa oscura (linterna apagada)
+      oscuridad: a => {
+        if (!this.oscuro) this.oscuro = this.add.rectangle(0, 0, VW, VH, 0x000000, 0).setOrigin(0).setDepth(18);
+        this.tweens.add({ targets: this.oscuro, fillAlpha: a, duration: 500 });
+      },
+      // una figura que no está (alucinación)
+      fantasma: async (k, x, ms = 1400) => {
+        if (!this.textures.exists(k)) return;
+        const f = this.add.sprite(x, 214, k, 0).setOrigin(0.5, 1).setScale(2.2).setTint(0x404850).setAlpha(0).setDepth(5);
+        await this.tw({ targets: f, alpha: 0.55, duration: 300 });
+        await dormir(ms);
+        f.destroy(); this.destello(0x000000, 0.6, 200);
+      },
+      // corte de una parte del cuerpo: chorro de sangre
+      sangre: (dx = 0, dy = -80) => {
+        const sp = this.grupo[0];
+        for (let k = 0; k < 26; k++) {
+          const g = this.add.circle(sp.x + dx, sp.y + dy, Phaser.Math.Between(2, 5), 0x6a0808, 1).setDepth(30);
+          this.tweens.add({ targets: g, x: g.x + Phaser.Math.Between(-90, 90), y: g.y + Phaser.Math.Between(-60, 90), alpha: 0, duration: Phaser.Math.Between(500, 1000), ease: 'Quad.easeOut', onComplete: () => g.destroy() });
+        }
+        this.destello(0x6a0808, 0.45, 400); this.cameras.main.shake(300, 0.015);
+      },
+      // latido de fondo (0 = se calla); más rápido con menos vida
+      latidos: ms => {
+        if (this.latidoEv) { this.latidoEv.remove(); this.latidoEv = null; }
+        if (ms) this.latidoEv = this.time.addEvent({ delay: ms, loop: true, callback: () => PM.audio.latido() });
+      },
+      // Mateo hundido en el agua (tinte azul)
+      bajoAgua: on => {
+        if (!this.agua) this.agua = this.add.rectangle(0, 0, VW, VH, 0x0a2a3a, 0).setOrigin(0).setDepth(19);
+        this.tweens.add({ targets: this.agua, fillAlpha: on ? 0.6 : 0, duration: on ? 300 : 600 });
+        if (on) this.cameras.main.shake(500, 0.006);
+      },
       // se voltea hacia Gabriel sollozando
       girar: async () => {
         this.ocupado = true; this.baseX = 230;

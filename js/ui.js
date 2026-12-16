@@ -20,6 +20,7 @@ const ACCION = ['KeyZ', 'Space', 'Enter', 'KeyE'];
 document.addEventListener('keydown', e => {
   if (!capa) return;
   if (capa === 'candado' && candadoK) { candadoK(e); return; }
+  if (capa === 'forcejeo') { if (ACCION.includes(e.code) && !e.repeat) { forcejeoK(); e.preventDefault(); } return; }
   if (opcionesActivas && ['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
     const o = opcionesActivas, d = /Up|KeyW|Left/.test(e.code) ? -1 : 1;
     o.i = (o.i + d + o.botones.length) % o.botones.length; marcarOpcion(); PM.audio.menu(); e.preventDefault(); return;
@@ -158,15 +159,15 @@ function pintarMenu() {
   const items = PM.estado.items;
   $('mLista').innerHTML = items.length ? items.map(k => {
     const o = PM.OBJETOS[k];
-    return `<button type="button" class="obj${k === menuSel ? ' sel' : ''}" data-k="${esc(k)}" aria-label="${esc(o.n)}"><span class="ico" style="--i:${o.i}"></span></button>`;
+    return `<button type="button" class="obj${k === menuSel ? ' sel' : ''}${PM.puesto && PM.puesto(k) ? ' puesto' : ''}" data-k="${esc(k)}" aria-label="${esc(o.n)}"><span class="ico" style="--i:${o.i}"></span></button>`;
   }).join('') : '<p class="vacio">No llevas nada.</p>';
   const o = menuSel && PM.OBJETOS[menuSel];
   $('mNombre').textContent = o ? o.n : 'Cosas';
-  $('mDesc').textContent = o ? o.d : 'Elige un objeto para verlo de cerca.';
+  $('mDesc').textContent = o ? o.d + (o.equipo ? `\n\n${PM.statsTxt(menuSel)}${PM.puesto(menuSel) ? (o.art === 'la' ? '  ·  La traes puesta.' : '  ·  Lo traes puesto.') : ''}` : '') : 'Elige un objeto para verlo de cerca.';
   $('mLeer').hidden = !(o && o.leer);
   $('mUsar').hidden = !(o && o.usar);
   if (o && o.usar) $('mUsar').textContent = o.usarTxt ? o.usarTxt() : 'Usar';
-  $('mObjetivo').textContent = (PM.objetivo ? PM.objetivo() : '') + (PM.vida ? `  ·  Vida ${PM.vida()}/${PM.PV_MAX}` : '');
+  $('mObjetivo').textContent = (PM.objetivo ? PM.objetivo() : '') + (PM.vida ? `  ·  Vida ${PM.vida()}/${PM.PV_MAX}` : '') + (PM.stats ? (s => (s.atq ? `  ·  Ataque +${s.atq}` : '') + (s.def ? `  ·  Defensa +${s.def}` : '') + (s.regen ? `  ·  Recupera +${s.regen}/turno` : ''))(PM.stats()) : '');
   const ps = (PM.estado.pistas || []).map(k => PM.PISTAS[k]).filter(Boolean);
   $('mPistasT').textContent = ps.length ? 'Diario de Mateo' : '';
   $('mPistas').innerHTML = ps.map(t => `<li>${esc(t)}</li>`).join('');
@@ -313,6 +314,20 @@ const combate = {
   },
 };
 $('combateUI').addEventListener('click', () => avanzar());
+// forcejeo: presionar muchas veces en poco tiempo (Kevin te tiene bajo el agua)
+let forcejeoK = null;
+$('forcejeo').addEventListener('pointerdown', e => { e.preventDefault(); if (forcejeoK) forcejeoK(); });
+combate.aire = (n, max) => {
+  if (n == null) { $('cAire').hidden = true; return; }
+  $('cAire').hidden = false; $('cAireB').style.width = Math.max(0, n / max * 100) + '%';
+};
+combate.forcejeo = (meta, ms) => new Promise(res => {
+  const el = $('forcejeo'), antes = capa; let n = 0;
+  el.hidden = false; capa = 'forcejeo'; $('fBarra').style.width = '0%';
+  const fin = ok => { forcejeoK = null; el.hidden = true; capa = antes; clearTimeout(t); res(ok); };
+  forcejeoK = () => { n++; PM.audio.golpe(); $('fBarra').style.width = Math.min(100, n / meta * 100) + '%'; if (n >= meta) fin(true); };
+  const t = setTimeout(() => fin(false), ms);
+});
 
 PM.ui = { decir, elegir, candado, toast, lugar, tarjeta, negro, destello, leer, abrirMenu, titulo, combate, avanzar, cortar,
   ocupado: () => !!capa, capa: () => capa, dormir };

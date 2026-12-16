@@ -30,6 +30,7 @@ Object.assign(PM.OBJETOS, {
   llave_banos: { n: 'Llave de los baños', i: 2, d: 'Una llave amarrada con listón morado. La etiqueta dice "BAÑOS NIÑOS". Estaba debajo de un pupitre del 6° A.' },
   llavecita: { n: 'Llavecita', i: 2, d: 'Una llave chiquita de candado. Estaba pegada con cinta adentro de la pasta del libro.' },
   llave_archivo: { n: 'Llave del archivo', i: 2, d: 'Llave de latón con una etiqueta de cartón, con la letra de mamá: "Archivo — Gaveta E". Es del centro de salud.' },
+  flauta: { n: 'Flauta de Gabriel', i: 16, d: 'Una flauta dulce de plástico, de las de la escuela. Mordida en la punta. En la boquilla, con plumón: "G. Á." Las ratas la tenían en el nido.' },
   carta: { n: 'Carta de mamá', i: 12, d: 'Una carta doblada en cuatro, dentro de una bolsa de plástico. Para quien la encuentre.', leer: 'carta' },
 });
 Object.assign(PM.DOCUMENTOS, {
@@ -56,7 +57,8 @@ Object.assign(PM.PISTAS, {
   pizarron: 'En el pizarrón de 4° A alguien dibujó cruces con gis: siete "del 80", tres "del 2000" y una "de ahora".',
   libro6a: 'Mamá escribió en el libro de Gabriel: "No es una señora. No baja: sube. Lo guardé donde el agua no corre y alguien cuenta los días."',
   rayitas: 'En los baños hay rayitas de tres niños distintos (B, I y G). El registro, con candado de dos números, tiene rayado "G. Á."',
-  kevin: 'Lo que había en la cisterna era Kevin. Tenía todavía su sudadera gris.',
+  kevin: 'Lo que había en la cisterna era Kevin. Tenía todavía su sudadera gris. Mateo lo mató.',
+  kevin_vivo: 'Lo que había en la cisterna era Kevin. Con la flauta de Gabriel se calmó, y se fue vivo por el túnel.',
   archivo: 'Mamá escondió la llave del archivo del centro de salud (gaveta E) y una carta: "No le crean a Ramiro."',
 });
 
@@ -312,8 +314,11 @@ PM.MAPAS.escuela_direccion = {
     const g = s.add.graphics().setDepth(240); // la hielera vieja y los frascos
     g.fillStyle(0xd8d4c8).fillRect(470, 214, 44, 26); g.fillStyle(0xb02020).fillRect(488, 220, 8, 14).fillRect(485, 224, 14, 6);
     g.fillStyle(0x9fb8c0); for (let i = 0; i < 5; i++) g.fillRect(286 + i * 8, 132, 4, 10);
+    // caja de objetos perdidos
+    g.fillStyle(0x6a4a2a).fillRect(92, 262, 46, 26); g.fillStyle(0x8a643a).fillRect(92, 262, 46, 6);
+    g.fillStyle(0x3a5680).fillRect(100, 256, 22, 8); g.fillStyle(0xe8e0d0).fillRect(104, 272, 22, 8); g.fillStyle(0x6e4628).fillRect(126, 258, 6, 7);
   },
-  solidos: [...muros(), [286, 148, 70, 24], [56, 110, 90, 42], [538, 104, 46, 48], [468, 212, 48, 30]],
+  solidos: [...muros(), [286, 148, 70, 24], [56, 110, 90, 42], [538, 104, 46, 48], [468, 212, 48, 30], [92, 258, 46, 30]],
   spawns: { inicio: [320, 336, 'up'] },
   musica: null, amb: 'interior', luz: cuartoLuz(0.8, [[320, 140, 60]]),
   lugares: [{ t: 'Escuela · dirección', x: 0, y: 0, w: 640, h: 360 }],
@@ -329,6 +334,13 @@ PM.MAPAS.escuela_direccion = {
     { x: 196, y: 84, w: 48, h: 24, fn: c => c.decir('El reloj de la dirección está parado en las 3:15.', 'Mateo ve su celular: son las 3:15.', 'El segundero del reloj se mueve una vez. Y se vuelve a parar.') },
     { x: 466, y: 238, w: 52, h: 18, fn: c => c.decir('Una hielera vieja de vacunas, con una cruz roja. Vacía. Huele a alcohol.', 'Tiene escrito con plumón: "1 de 2".', L('mateo', '¿Y la otra?')) },
     { x: 56, y: 150, w: 90, h: 18, fn: c => c.decir('Carpetas de expedientes escolares, por año. Falta la del 2000.') },
+    { x: 88, y: 288, w: 54, h: 18, fn: async c => {
+      if (tiene('escapulario')) return c.decir('La caja de objetos perdidos. Suéteres del uniforme, una lonchera de los Power Rangers, un zapato solo.');
+      await c.decir('Una caja de cartón con letrero de plumón: "OBJETOS PERDIDOS".', 'Suéteres del uniforme, una lonchera, un zapato solo... y hasta abajo, enredado en un suéter, un escapulario café de la Virgen del Carmen.');
+      await c.decir('Por detrás, con pluma: "Gabriel Á. — 1a. comunión".', L('mateo:triste', 'Gabriel... Su abuela se lo puso el día de la comunión. Nunca se lo quitaba.'), L('mateo', 'Dicen que el que lo trae puesto no muere en pecado... ni de mala muerte.'));
+      await c.dar('escapulario');
+      await c.decir('Está frío, de tantos años en la caja.', '(Abre el menú de cosas y elige «Ponerse». Lo que traes puesto te protege en las peleas.)');
+    } },
     { x: 536, y: 150, w: 50, h: 20, fn: async c => {
       if (f('rec_dir_vendas')) return c.decir('La vitrina. Ya no queda nada en el botiquín.');
       await c.decir('En la vitrina, junto a unos trofeos, un botiquín de lámina con la cruz despintada.');
@@ -668,6 +680,7 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
         c.set('rey_ok');
         await c.decir('La rueda de ratas se queda tirada junto al registro. Las colas están pegadas con pelo... pelo largo, negro. Y un listón morado.', 'Algunas de las ratas muertas tienen pulseritas de plástico blanco en el cuello. Como las de la foto de mamá.', L('mateo:miedo', 'Alguien las amarró.'));
         if (!f('rec_nido')) { await c.decir('Entre la mugre del nido hay cosas que las ratas se robaron de la cooperativa: envolturas, un gis, un rollo de vendas casi limpio y un refresco sin abrir.'); await PM.recoger(c, 'nido', 'vendas'); await PM.recoger(c, 'nido2', 'refresco'); }
+        if (!tiene('flauta')) { await c.decir('Y hasta el fondo, envuelta en pelo, una flauta dulce de plástico. Mordida. En la boquilla dice "G. Á."', L('mateo:triste', 'Es la de Gabriel.')); await c.dar('flauta'); }
       }
       await c.decir('Abajo, una escalerita de fierro baja a la oscuridad. Se oye agua.', 'Y la flauta. Cinco notas. Muy cerca.');
       c.set('registro_abierto'); N.pintarRegistro(c.escena);
@@ -837,10 +850,21 @@ N.hielera = async c => {
   N.fondoCisterna(c.escena);
   const r = await PM.pelear(c, 'kevin', { huir: false });
   c.musica(null);
-  if (r === 'perdido') await c.decir('Mateo despierta tirado en el lodo. Le arde todo el cuerpo.', 'Kevin está encogido en el agua, junto al túnel. No lo ataca.');
-  await c.decir('Kevin se encoge en el agua. Se tapa la cara con esos brazos larguísimos.', 'Por un segundo, entre el pelo mojado, Mateo le ve la cara. Es la del volante.', 'Kevin lo mira. Tiene miedo. Igual que Mateo.');
-  await c.decir(L('mateo:triste', 'Kevin... tu mamá te está buscando.'), 'Kevin abre la boca. No sale nada.', 'Luego se hunde en el agua del túnel, despacio, y ya no sale.');
-  c.set('cisterna_ok'); c.pista('kevin');
+  PM.estado.flags.linterna_apagada = false;
+  if (r === 'calmado') {
+    // lo calmó con la flauta: Kevin se va vivo
+    c.set('kevin_calmado');
+    await c.decir('Kevin se queda acurrucado en el agua mucho rato. Mateo no se mueve.', 'Luego Kevin levanta la cabeza. Con la voz de antes, la suya, muy bajito:');
+    await c.decir('—Gracias.', 'Se da la vuelta y se arrastra hacia el túnel. Antes de meterse, voltea una vez.', 'Luego el agua se lo lleva. Vivo.');
+    await c.decir(L('mateo:triste', 'Le voy a decir a tu mamá que agarraste señal, Kevin.'));
+    c.pista('kevin_vivo');
+  } else {
+    c.set('kevin_muerto');
+    await c.decir('El agua se pone quieta. Kevin flota boca arriba, junto al túnel.', 'Por un segundo, entre el pelo mojado, Mateo le ve la cara. Es la del volante. Tiene diecisiete años.', 'Luego la corriente del túnel lo jala, despacio, y se lo lleva.');
+    await c.decir(L('mateo:triste', '...Perdóname, Kevin.'), 'En el agua queda flotando su pulsera de plástico blanco.');
+    c.pista('kevin');
+  }
+  c.set('cisterna_ok');
   PM.guardar();
   await c.decir(L('mateo', 'Tengo que salir de aquí.'));
 };

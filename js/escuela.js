@@ -148,7 +148,8 @@ PM.MAPAS.escuela_pb = {
     } })),
     { x: 240, y: 96, w: 80, h: 24, fn: async c => {
       await c.decir('El periódico mural. Los papeles están amarillos, de hace veinte años. Nadie los quitó.',
-        '"CAMPAÑA DE VACUNACIÓN · AGOSTO 2000 · Centro de Salud de Pueblo Milagro".', 'Una foto: una doctora joven rodeada de niños formados. Es mamá. Sonríe.');
+        '"CAMPAÑA DE VACUNACIÓN · AGOSTO 2000 · Centro de Salud de Pueblo Milagro".', 'Una foto: una doctora joven rodeada de niños formados. Es mamá. Sonríe.',
+        'Abajo, el calendario de la revisión médica, salón por salón:', '"Lun 21: 1° A y 1° B · Mar 22: 2° B · Mié 23: 2° A · Jue 24: 3° A y 3° B · Vie 25: 4° A"');
       c.pista('mural');
     } },
     { x: 680, y: 96, w: 80, h: 24, fn: c => c.decir('Dibujos de los niños de segundo: "Mi familia", "Mi pueblo".', 'En uno, todos los niños están en la plaza. Atrás, en el monte, alguien dibujó una figura blanca, flaca, con los brazos muy largos.', 'Se llama "La señora de la mina". Lo firmó Gabriel.') },
@@ -200,7 +201,7 @@ PM.MAPAS.escuela_bano = {
       await c.decir('Vuelve a mirar el espejo. Solo está él.', 'En el vidrio, por dentro, alguien escribió con el dedo en el vaho: "AQUÍ ABAJO"');
       c.set('espejo_visto'); c.pista('espejo');
     } },
-    { x: 440, y: 144, w: 50, h: 22, fn: c => c.decir('La puerta del tercer baño está abierta. Adentro, en la pared, muchas rayitas hechas con lápiz, de cinco en cinco.', 'Como cuando alguien cuenta los días.') },
+    { x: 440, y: 144, w: 50, h: 22, si: () => !(PM.ESC_NOCHE && PM.ESC_NOCHE.ne && PM.ESC_NOCHE.ne()), fn: c => c.decir('La puerta del tercer baño está abierta. Adentro, en la pared, muchas rayitas hechas con lápiz, de cinco en cinco.', 'Como cuando alguien cuenta los días.') },
   ],
 };
 

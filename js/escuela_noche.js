@@ -13,11 +13,12 @@ const es = (s, k, x, y, d = y) => img(s, 'es_' + k, x, y, d);
 const quitarItem = k => { PM.estado.items = PM.estado.items.filter(x => x !== k); };
 const tiene2 = (...ks) => ks.every(tiene);
 const N = PM.ESC_NOCHE = {};
+N.ne = () => ne();
 
 // ---------- Claves de los acertijos ----------
-const CLAVE_DIR = '258';   // números de lista de los tres niños de 2° A marcados "R.M." el martes 22
-const CLAVE_MAESTROS = '731'; // el pizarrón de 4° A: 7 del 80, 3 del 2000, 1 de ahora
-const CLAVE_REGISTRO = '23';  // las rayitas del tercer baño
+const CLAVE_DIR = '258';   // 2° A: los marcados "R.M." el miércoles 23 (su día) que ya no regresaron; Ana (lunes) y Mónica (regresó) son pistas falsas
+const CLAVE_MAESTROS = '731'; // pizarrón de 4° A en desorden; el candado dice: del más viejo al más nuevo, lo tachado (los del 60) no cuenta
+const CLAVE_REGISTRO = '27';  // las rayitas del baño de la G: 5+5+4+5+5+3
 
 // ---------- Objetos, documentos y pistas ----------
 Object.assign(PM.OBJETOS, {
@@ -26,14 +27,15 @@ Object.assign(PM.OBJETOS, {
   llave_6a: { n: 'Llave del 6° A', i: 2, d: 'Una llave de la sala de maestros. La etiqueta dice "6° A — NO".' },
   llave_azotea: { n: 'Llaves de la azotea', i: 2, d: 'Tres llaves nuevas, brillantes, amarradas con un listón morado.' },
   libro: { n: 'Leyendas de Pueblo Milagro', i: 0, d: 'El libro que sacó Gabriel de la biblioteca y nunca devolvió. Mamá escribió en el margen.', leer: 'libro' },
+  llave_banos: { n: 'Llave de los baños', i: 2, d: 'Una llave amarrada con listón morado. La etiqueta dice "BAÑOS NIÑOS". Estaba debajo de un pupitre del 6° A.' },
   llavecita: { n: 'Llavecita', i: 2, d: 'Una llave chiquita de candado. Estaba pegada con cinta adentro de la pasta del libro.' },
   llave_archivo: { n: 'Llave del archivo', i: 2, d: 'Llave de latón con una etiqueta de cartón, con la letra de mamá: "Archivo — Gaveta E". Es del centro de salud.' },
   carta: { n: 'Carta de mamá', i: 12, d: 'Una carta doblada en cuatro, dentro de una bolsa de plástico. Para quien la encuentre.', leer: 'carta' },
 });
 Object.assign(PM.DOCUMENTOS, {
   lista: [
-    'LISTA DE ASISTENCIA · 2° A · Ciclo 2000-2001\nSemana del 21 al 25 de agosto\n\n                         L   M   M   J   V\n 1. Aguilar R., Daniela   ✓   ✓   ✓   ✓   ✓\n 2. Álvarez, Gabriel      ✓   ✚   F   F   F\n 3. Bautista C., Luis     ✓   ✓   ✓   ✓   ✓\n 4. Castro P., Ana        ✓   ✓   ✓   ✓   ✓\n 5. Díaz M., Brenda       ✓   ✚   F   F   F\n 6. Estrada L., Jorge     ✓   ✓   ✓   ✓   ✓\n 7. Flores R., Karla      ✓   ✓   ✓   ✓   ✓\n 8. Gómez O., Iván        ✓   ✚   F   F   F\n 9. Hernández S., Paola   ✓   ✓   ✓   ✓   ✓',
-    'Las crucecitas son rojas, del martes. Al margen, con lápiz rojo:\n\n"✚ = R.M. (revisión médica, Dra. Elena)"\n\nY más abajo, con otra letra, apretada:\n\n"Ya no los anoten."',
+    'LISTA DE ASISTENCIA · 2° A · Ciclo 2000-2001\nSemana del 21 al 25 de agosto\n\n                         L   M   M   J   V\n 1. Aguilar R., Daniela   ✓   ✓   ✓   ✓   ✓\n 2. Álvarez, Gabriel      ✓   ✓   ✚   F   F\n 3. Bautista C., Luis     ✓   ✓   ✓   ✓   ✓\n 4. Castro P., Ana        ✚   ✓   ✓   ✓   ✓\n 5. Díaz M., Brenda       ✓   ✓   ✚   F   F\n 6. Estrada L., Jorge     ✓   ✓   ✓   F   ✓\n 7. Flores R., Karla      ✓   ✓   ✓   ✓   ✓\n 8. Gómez O., Iván        ✓   ✓   ✚   F   F\n 9. Hernández S., Paola   ✓   ✓   ✓   ✓   ✓\n10. Ibarra T., Rubén      ✓   ✓   F   F   ✓\n11. Juárez L., Mónica     ✓   ✓   ✚   ✓   ✓\n12. López M., Saúl        ✓   ✚   ✓   ✓   ✓',
+    'Al margen, con lápiz rojo:\n\n"✚ = R.M. (revisión médica, Dra. Elena)"\n\nAlgunas crucecitas están en días que no le tocaban a 2° A. Las de los que se enfermaron, quizá.\n\nY más abajo, con otra letra, apretada:\n\n"Ya no los anoten."',
   ],
   foto_dir: [
     'Una foto en un marco de la dirección: agosto del 2000. Mamá, con bata blanca y cubrebocas en el cuello, junto a una hielera. A su lado, el mayordomo, joven, sonriendo.\n\nEnfrente, una fila de niños con pulseritas blancas en la muñeca.',
@@ -49,11 +51,11 @@ Object.assign(PM.DOCUMENTOS, {
   ],
 });
 Object.assign(PM.PISTAS, {
-  lista: 'El martes 22 de agosto del 2000, mamá revisó a 2° A. Tres niños marcados "R.M." ya no volvieron a clases. Gabriel era el número 2.',
+  lista: 'La lista de 2° A tiene crucecitas rojas: "R.M." = revisión médica de mamá. El mural del pasillo dice qué día le tocó a cada salón. Gabriel era el número 2.',
   foto_dir: 'En la dirección hay una foto de mamá con el mayordomo y los niños con pulseritas. Atrás escribió: "El monte se cierra. La escuela se vacía. El pueblo no se toca."',
   pizarron: 'En el pizarrón de 4° A alguien dibujó cruces con gis: siete "del 80", tres "del 2000" y una "de ahora".',
   libro6a: 'Mamá escribió en el libro de Gabriel: "No es una señora. No baja: sube. Lo guardé donde el agua no corre y alguien cuenta los días."',
-  rayitas: 'En el tercer baño hay 23 rayitas, de cinco en cinco. Abajo hay un registro con candado.',
+  rayitas: 'En los baños hay rayitas de tres niños distintos (B, I y G). El registro, con candado de dos números, tiene rayado "G. Á."',
   kevin: 'Lo que había en la cisterna era Kevin. Tenía todavía su sudadera gris.',
   archivo: 'Mamá escondió la llave del archivo del centro de salud (gaveta E) y una carta: "No le crean a Ramiro."',
 });
@@ -75,7 +77,7 @@ PM.objetivo = () => {
     if (!tiene('llave_6a')) return 'El libro está en el 6° A ("NO ABRAN"). La llave debe estar en la sala de maestros (candado de tres números).';
     return 'Entrar al 6° A y buscar el libro de Gabriel.';
   }
-  if (!f('registro_abierto')) return 'Mamá escribió: "donde el agua no corre y alguien cuenta los días". Ir a los baños de la planta baja.';
+  if (!f('registro_abierto')) return f('banos_abierto') ? 'Mamá escribió: "donde el agua no corre y alguien cuenta los días". Revisar los baños.' : 'Mamá escribió: "donde el agua no corre y alguien cuenta los días". Ir a los baños de la planta baja (ya tienes la llave).';
   if (!f('cisterna_vacia')) return 'Vaciar la cisterna con las válvulas. Pistas: la foto de la dirección y la libreta del intendente. Revisa a dónde va cada tubo.';
   if (!f('cisterna_ok')) return 'Abrir la hielera de mamá.';
   return 'Salir de la escuela.';
@@ -215,16 +217,23 @@ N.puerta = async (c, piso, t) => {
     if (t === 'DIRECCIÓN') {
       if (f('dir_abierta')) { c.irA('escuela_direccion', 'inicio'); return true; }
       await c.decir('La dirección. La chapa está rota desde hace años: la cierran con un candado de tres números.');
+      if (!f('nota_dir')) { c.set('nota_dir'); await c.decir('Pegada en la puerta, una nota vieja, con la letra de mamá:', '"Prof. Ruiz: la combinación nueva de la dirección son los números de lista de 2° A que ya no regresaron después de su revisión. Del menor al mayor. — E."'); }
       const r = await PM.ui.candado('Candado de la dirección', 3);
       if (r === CLAVE_DIR) {
         c.sonido('puerta');
-        await c.decir('Clic. El candado se abre.', L('mateo:miedo', 'Dos, cinco, ocho. Los tres niños de la crucecita.'));
+        await c.decir('Clic. El candado se abre.', L('mateo:miedo', 'Los tres que no regresaron... Gabriel era uno.'));
         c.set('dir_abierta'); c.irA('escuela_direccion', 'inicio');
       } else if (r != null) await c.decir('El candado no se abre.');
       return true;
     }
     if (t === '1° A') { await c.decir('El salón de primero. Cerrado.', 'Del otro lado, alguien pasa lista en voz muy baja. Se detiene cuando Mateo pega la oreja.'); return true; }
     if (t === 'INTENDENCIA') { c.irA('escuela_intendencia', 'inicio'); return true; }
+    if (t === 'BAÑOS') {
+      if (f('banos_abierto')) { c.irA('escuela_bano', 'inicio'); return true; }
+      if (!tiene('llave_banos')) { await c.decir('Los baños de niños. La puerta tiene una chapa nueva, cerrada con llave.', 'Por debajo de la puerta sale aire húmedo. Huele a tierra mojada.', 'Adentro, algo rasguña el piso. Muchas patitas.'); return true; }
+      await c.decir('La llave de la etiqueta "BAÑOS NIÑOS" entra a la primera. La chapa truena.');
+      c.set('banos_abierto'); c.irA('escuela_bano', 'inicio'); return true;
+    }
     return false;
   }
   if (piso === 'p1') {
@@ -239,8 +248,9 @@ N.puerta = async (c, piso, t) => {
     if (t === 'MAESTROS') {
       if (f('maestros_abierto')) { c.irA('escuela_maestros', 'inicio'); return true; }
       await c.decir('La sala de maestros. Candado de tres números, como el de la dirección.');
+      if (!f('nota_mae')) { c.set('nota_mae'); await c.decir('En la etiqueta del candado, con plumón, alguien escribió:', '"Los que ya se dieron. Del más viejo al más nuevo. Lo tachado no cuenta."'); }
       const r = await PM.ui.candado('Candado de la sala de maestros', 3);
-      if (r === CLAVE_MAESTROS) { c.sonido('puerta'); await c.decir('Clic.', L('mateo', 'Siete, tres, uno.')); c.set('maestros_abierto'); c.irA('escuela_maestros', 'inicio'); }
+      if (r === CLAVE_MAESTROS) { c.sonido('puerta'); await c.decir('Clic.', L('mateo:miedo', '"Los que ya se dieron"...')); c.set('maestros_abierto'); c.irA('escuela_maestros', 'inicio'); }
       else if (r != null) await c.decir('No abre.');
       return true;
     }
@@ -266,7 +276,7 @@ N.puerta = async (c, piso, t) => {
     await c.decir('El escritorio de la maestra. En el cajón de abajo, debajo de unas planillas de estrellitas, hay una carpeta vieja: "2° A · 2000-2001".');
     await c.dar('lista'); c.pista('lista');
     await c.leer('lista');
-    await c.decir(L('mateo:miedo', 'El martes 22... Gabriel tiene una cruz. Y después, puras faltas.'), L('mateo', 'Él, el número cinco y el número ocho.'));
+    await c.decir(L('mateo:miedo', 'Gabriel tiene una cruz roja... y después, puras faltas.'));
   } });
   const ent = S.alEntrar;
   S.alEntrar = async (c, sp) => {
@@ -333,7 +343,10 @@ PM.MAPAS.escuela_direccion = {
 };
 
 // La intendencia: la caja de los fusibles
-const FUS = ['GENERAL', 'PASILLO', 'ESCALERA', 'PRIMER PISO', 'BAÑOS', 'CINTA ROJA'];
+// Fusibles: las palancas ya no tienen nombre (solo la general y la de cinta roja se distinguen). Hay que probar,
+// bajando siempre la general antes de mover otra, y fijarse qué se prende. 1 general · 2 primer piso · 3 timbre (cinta roja)
+// · 4 baños (tiene corto) · 5 pasillo · 6 escalera. La escalera necesita la 2 y la 6; la 3 y la 4 deben quedar abajo.
+const FUS = ['Palanca 1 (la grande)', 'Palanca 2', 'Palanca 3 (cinta roja)', 'Palanca 4', 'Palanca 5', 'Palanca 6'];
 PM.MAPAS.escuela_intendencia = {
   w: 640, h: 360,
   dibujar: s => {
@@ -356,12 +369,12 @@ PM.MAPAS.escuela_intendencia = {
       await c.decir('En el estante, entre botes de cloro, una caja de primeros auxilios del IMSS.');
       await PM.recoger(c, 'int_vendas', 'vendas');
     } },
-    { x: 376, y: 82, w: 90, h: 22, fn: c => c.decir('Un tablero de llaves con etiquetas: "Baños", "Cooperativa", "Bodega", "Dirección"...', 'El gancho de "Cadena escalera" está vacío.', 'Y hay uno sin etiqueta, con un listón morado amarrado. También vacío.') },
+    { x: 376, y: 82, w: 90, h: 22, fn: c => c.decir('Un tablero de llaves con etiquetas: "Baños niños", "Cooperativa", "Bodega", "Dirección"...', 'Los ganchos de "Cadena escalera" y de "Baños niños" están vacíos.', 'Y hay uno sin etiqueta, con un listón morado amarrado. También vacío.') },
     { x: 470, y: 226, w: 90, h: 20, fn: async c => {
       await c.decir('La mesa del intendente. Un termo de café, todavía tibio, y una libreta de rayas.');
       await c.decir('En la libreta, con letra de molde:', '"CISTERNA (registro del baño de niños). Las ruedas las pintaron en el 2000 y las pintaron como quisieron: NO LE HAGAS CASO AL COLOR."',
         '"La del monte siempre está tibia."', '"La del desagüe es mañosa: abre al revés, a la DERECHA, y se atora. Si se atora, regrésala tantito y vuelve a darle."',
-        '"NUNCA abrir el registro. Órdenes de don Ramiro."');
+        '"Los baños de niños tienen corto. Su palanca, ABAJO. Ya ni sé cuál es."', '"NUNCA abrir el registro. Órdenes de don Ramiro."');
       c.set('vio_libreta');
     } },
   ],
@@ -373,10 +386,11 @@ PM.MAPAS.escuela_intendencia = {
 };
 // el acertijo de los fusibles
 N.fusibles = async c => {
-  if (f('luz_escalera')) return c.decir('La caja de los fusibles. La escalera y el primer piso tienen luz. El de la cinta roja está abajo.');
-  const st = PM.estado.flags.fus || [1, 0, 0, 0, 0, 1];
+  if (f('luz_escalera')) return c.decir('La caja de los fusibles. Ya hay luz en la escalera. No hay que tocar nada más.');
+  const st = PM.estado.flags.fus2 || [1, 0, 1, 1, 0, 0];
   if (!f('vio_fusibles')) {
-    await c.decir('La caja de los fusibles. Seis palancas. Por dentro de la tapa, con plumón:', '"NUNCA mover nada con la GENERAL arriba."', '"La de la CINTA ROJA va al timbre. Si subes la general con ella arriba, SUENA. — R."');
+    await c.decir('La caja de los fusibles. Seis palancas. Los nombres se borraron; solo se distingue la grande, la general, y una con cinta roja.',
+      'Por dentro de la tapa, con plumón:', '"NUNCA mover nada con la GENERAL arriba."', '"La de CINTA ROJA va al timbre. — R."', 'Hay un diagrama dibujado, pero la humedad se comió casi todo. Se alcanza a leer: "ESC... necesita PRIMER PISO".');
     c.set('vio_fusibles');
   }
   for (;;) {
@@ -386,27 +400,37 @@ N.fusibles = async c => {
     if (r !== 0 && st[0]) {
       c.sacudir(150, 0.004); c.destello('rgba(180,220,255,.5)', 200);
       PM.estado.pv = Math.max(1, PM.vida() - 2);
-      await c.decir('¡Chispazo! Le da toque en la mano. La palanca no se mueve.', L('mateo', 'La general está arriba...'));
+      await c.decir('¡Chispazo! Le da toque en la mano. La palanca no se mueve.');
       continue;
     }
     st[r] = st[r] ? 0 : 1; c.sonido('puerta');
-    if (r === 0 && st[0] && st[5]) {
-      st[0] = 0;
-      c.sonido('campana'); c.sacudir(500, 0.004);
+    if (r !== 0 || !st[0]) continue;
+    // se subió la general: qué pasa
+    if (st[2]) {
+      st[0] = 0; c.sonido('campana'); c.sacudir(500, 0.004);
       PM.estado.san = Math.max(0, PM.san() - 3);
-      await c.decir('RIIIIIIIIIIING.', 'El timbre de la escuela suena en todos los pasillos, largo, como a la hora de la salida.', 'La general se bota sola. Silencio.', 'Arriba, alguien arrastra los pies hacia la escalera. Se detiene. Se regresa.');
+      await c.decir('RIIIIIIIIIIING.', 'El timbre suena en todos los pasillos, largo, como a la hora de la salida.', 'La general se bota sola. Silencio.', 'Arriba, alguien arrastra los pies hacia la escalera. Se detiene. Se regresa.');
       continue;
     }
-    if (st[0] && st[2] && st[3] && !st[5]) {
-      PM.estado.flags.fus = st;
-      c.set('luz_escalera');
-      await c.decir('Zumban las lámparas. En el pasillo, al fondo, se prende la lámpara de la escalera.', 'Una sola. Parpadea, pero alumbra.');
+    if (st[3]) {
+      st[0] = 0; c.sacudir(300, 0.006); c.destello('rgba(255,240,200,.6)', 250);
+      PM.estado.pv = Math.max(1, PM.vida() - 1);
+      await c.decir('Truena algo hacia los baños. Huele a cable quemado.', 'La general se bota sola.');
+      continue;
+    }
+    const luces = [];
+    if (st[4]) luces.push('se prenden los focos del pasillo de abajo');
+    if (st[1] && !st[5]) luces.push('por el cubo de la escalera se ve luz allá arriba, en el primer piso');
+    if (st[5] && !st[1]) luces.push('el foco de la escalera parpadea... y se apaga');
+    if (st[1] && st[5]) {
+      PM.estado.flags.fus2 = st; c.set('luz_escalera');
+      await c.decir('Zumban las lámparas. Al fondo del pasillo se prende la lámpara de la escalera, y se queda prendida.', 'Una sola. Parpadea, pero alumbra.');
       PM.guardar();
       return;
     }
-    if (st[0]) await c.decir('Se prenden un par de focos, pero la escalera sigue a oscuras.');
+    await c.decir(luces.length ? 'Mateo sube la general: ' + luces.join('; ') + '.' : 'Mateo sube la general. No se prende nada.', 'La escalera sigue a oscuras.');
   }
-  PM.estado.flags.fus = st;
+  PM.estado.flags.fus2 = st;
 };
 
 // ---------- Primer piso de noche: el intendente ----------
@@ -481,7 +505,7 @@ PM.MAPAS.escuela_4a = {
   salidas: [{ x: 296, y: 350, w: 48, h: 10, a: 'escuela_p1', sp: '4a' }],
   inter: [
     { x: 250, y: 96, w: 140, h: 24, fn: async c => {
-      await c.decir('El pizarrón. El gis está fresco: todavía hay polvito blanco en el canal.', 'Con letra de niño, chueca:', '"TAREA:\n los del 80:   ✚✚✚✚✚✚✚\n los del 2000: ✚✚✚\n los de ahora: ✚\n júntalos"');
+      await c.decir('El pizarrón. El gis está fresco: todavía hay polvito blanco en el canal.', 'Con letra de niño, chueca:', '"TAREA:\n los de ahora:  ✚\n los del 2000:  ✚✚✚\n los del 80:    ✚✚✚✚✚✚✚\n los del 60:    ✚✚✚✚✚  (tachado)\n júntalos"');
       await c.decir('Abajo, un monito con los brazos larguísimos. Debajo dice: "ya subió".');
       c.pista('pizarron');
     } },
@@ -544,7 +568,10 @@ PM.MAPAS.escuela_6a = {
       c.pista('libro6a');
       c.sonido('golpe'); c.sacudir(300, 0.005);
       await c.decir('La puerta del salón se azota sola.', 'Afuera, en el pasillo, la linterna del intendente se detiene frente al 6° A.', 'Pasa un rato largo. Luego los pasos se alejan.');
-      await c.decir(L('mateo', '"Donde el agua no corre y alguien cuenta los días"... El tercer baño. Las rayitas.'));
+      await c.decir(L('mateo', '"Donde el agua no corre y alguien cuenta los días"... Los baños. Pero están cerrados con llave.'));
+      await c.decir('Al agacharse por la llavecita que se le cayó, Mateo ve algo debajo de un pupitre del círculo: una llave amarrada con listón morado.', 'Tiene una etiqueta de cartón: "BAÑOS NIÑOS".');
+      await c.dar('llave_banos');
+      await c.decir(L('mateo:miedo', 'La dejaron aquí. Para que la encontrara.'));
     } },
     { x: 250, y: 96, w: 140, h: 24, fn: c => c.decir('En el pizarrón, con letras grandes: "NO BAJEN".', 'Abajo, más chiquito, con letra de niño: "yo sí bajé".') },
   ],
@@ -615,16 +642,20 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
   const fnCub = cub.fn;
   cub.fn = async c => {
     if (!ne()) return fnCub(c);
-    await c.decir('La puerta del tercer baño está abierta. En la pared, rayitas de lápiz, de cinco en cinco.', 'Mateo las cuenta con la linterna: cuatro grupos de cinco... y tres sueltas.', L('mateo', 'Veintitrés.'));
+    await c.decir('El tercer baño, con la puerta abierta. En la pared, rayitas de lápiz en grupos, cada grupo cruzado con una raya:', '"||||/   ||||/   |||/   ||||/   ||||/   |||"', 'Arriba de las rayitas, una G chiquita.');
     c.pista('rayitas');
   };
+  B.inter.push(
+    { x: 310, y: 144, w: 40, h: 22, si: () => ne(), fn: c => c.decir('El primer baño. En la puerta, por dentro, rayitas de pluma azul:', '"||||/   |||"', 'Arriba, una B.') },
+    { x: 372, y: 144, w: 40, h: 22, si: () => ne(), fn: c => c.decir('El segundo baño. En la pared, rayitas de crayola:', '"||||/   ||||/   |"', 'Arriba, una I.') },
+  );
   B.inter.push({ x: 446, y: 168, w: 36, h: 22, si: () => ne(), fn: async c => {
     if (f('registro_abierto')) {
       const r = await c.elegir('El registro está abierto. Una escalerita de fierro baja a la oscuridad.', ['Bajar.', 'Todavía no.']);
       if (!r) c.irA('escuela_cisterna', 'inicio');
       return;
     }
-    await c.decir('En el piso, frente al tercer baño, un registro de fierro. Tiene un candado chiquito de dos números.', 'Por las rendijas sube aire húmedo. Huele a tierra mojada. Como la mina.');
+    await c.decir('En el piso, frente al tercer baño, un registro de fierro. Tiene un candado chiquito de dos números.', 'En la tapa, rayado con algo filoso: "G. Á."', 'Por las rendijas sube aire húmedo. Huele a tierra mojada. Como la mina.');
     const r = await PM.ui.candado('Candado del registro', 2);
     if (r === CLAVE_REGISTRO) {
       c.sonido('puerta');

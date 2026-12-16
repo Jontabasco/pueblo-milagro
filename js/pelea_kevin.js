@@ -58,7 +58,7 @@ PM.batallaKevin = (clave, op = {}) => async api => {
   };
   const vidaHeroe = () => PM.ui.combate.estado(h.n, h.pv, h.max);
   const pulso = () => api.latidos(h.pv <= h.max * 0.2 ? 430 : h.pv <= h.max * 0.35 ? 700 : 0);
-  const spriteK = () => { const b = K.fase === 1 ? 'kevin_combate' : 'kevin_arrastra'; api.sprite(b, K.fase === 1 ? 1 : 1.3); if (K.brazo <= 0) api.sprite(b + '_manco'); };
+  const spriteK = () => { const b = K.fase === 1 ? 'kevin_combate' : 'kevin_arrastra'; api.sprite(b, K.fase === 1 ? 1 : 1.5); if (K.brazo <= 0) api.sprite(b + '_manco'); };
   const frameK = () => api.enemigoFrame(K.pv <= K.max * 0.3 ? 2 : 0);
 
   // ---- los ataques de Kevin según la fase y lo que le queda ----

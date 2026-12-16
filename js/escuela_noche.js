@@ -98,7 +98,8 @@ N.madrugada = async c => {
   await c.decir(...lineas);
   await c.esperar(700);
   c.sonido('flauta');
-  await c.decir('Entonces se oye. Lejos, del otro lado de la plaza.', 'Una flauta. Cinco notas, mal tocadas.', L('mateo:miedo', '...Gabriel.'));
+  await c.esperar(7200);
+  await c.decir(L('mateo:miedo', '...Gabriel.'));
   if (ps.includes('espejo')) await c.decir(L('mateo', '"AQUÍ ABAJO". Lo que estaba escrito en el espejo de la escuela.'));
   else await c.decir(L('mateo', 'Viene de la calle del centro de salud. De la escuela.'));
   await c.decir('Mateo se pone los tenis, agarra la linterna y sale sin hacer ruido.');
@@ -682,7 +683,8 @@ Object.assign(PM.PISTAS, { azotea_velas: 'Desde la azotea de la escuela vi una p
         if (!f('rec_nido')) { await c.decir('Entre la mugre del nido hay cosas que las ratas se robaron de la cooperativa: envolturas, un gis, un rollo de vendas casi limpio y un refresco sin abrir.'); await PM.recoger(c, 'nido', 'vendas'); await PM.recoger(c, 'nido2', 'refresco'); }
         if (!tiene('flauta')) { await c.decir('Y hasta el fondo, envuelta en pelo, una flauta dulce de plástico. Mordida. En la boquilla dice "G. Á."', L('mateo:triste', 'Es la de Gabriel.')); await c.dar('flauta'); }
       }
-      await c.decir('Abajo, una escalerita de fierro baja a la oscuridad. Se oye agua.', 'Y la flauta. Cinco notas. Muy cerca.');
+      await c.decir('Abajo, una escalerita de fierro baja a la oscuridad. Se oye agua.');
+      c.sonido('flauta'); await c.esperar(7200);
       c.set('registro_abierto'); N.pintarRegistro(c.escena);
     } else if (r != null) await c.decir('No abre.');
   } });
@@ -764,8 +766,9 @@ PM.MAPAS.escuela_cisterna = {
   alEntrar: async c => {
     if (f('cisterna_vista')) return;
     c.set('cisterna_vista');
-    await c.decir('Abajo de la escuela hay una cisterna enorme, más vieja que el edificio.', 'El agua negra llega a la rodilla y no deja pasar más allá de la escalerita.', 'Al fondo, en una repisa, algo blanco con una cruz roja.', L('mateo:miedo', 'La otra hielera. "2 de 2".'),
-      'Y de la boca de un túnel, al fondo, la flauta. Cinco notas. Luego nada.');
+    await c.decir('Abajo de la escuela hay una cisterna enorme, más vieja que el edificio.', 'El agua negra llega a la rodilla y no deja pasar más allá de la escalerita.', 'Al fondo, en una repisa, algo blanco con una cruz roja.', L('mateo:miedo', 'La otra hielera. "2 de 2".'));
+    c.sonido('flauta'); await c.esperar(7200);
+    await c.decir('Viene de la boca de un túnel, al fondo. Luego, nada.');
   },
 };
 N.valvula = async (c, nom) => {
@@ -841,9 +844,19 @@ N.hielera = async c => {
   c.pista('archivo');
   await c.decir(L('mateo:triste', 'Mamá...'));
   await c.esperar(600);
-  // Kevin
+  // Kevin sale del túnel (con su sprite del mapa) y se arrastra hacia Mateo
   c.sonido('latido'); c.sacudir(500, 0.004);
-  await c.decir('El agua del fondo se mueve.', 'De la boca del túnel sale algo. Alto. Flaco. Gris.', 'Trae puesta una sudadera gris, rota.');
+  await c.decir('El agua del fondo se mueve.');
+  const kv = PM.SPRITES.kevin_mapa ? c.crear('kevin_cis', 'kevin_mapa', 592, 146, 'down') : null;
+  if (kv) {
+    kv.sprite.setAlpha(0); kv.sombra.setAlpha(0);
+    await kv.desvanecer(900, 1);
+    c.sonido('quejido');
+    await kv.mover(536, 206, 20);
+    c.jugador.mirarHacia(kv.x, kv.y);
+    await c.esperar(700);
+  }
+  await c.decir('Se arrastra con los brazos. Trae puesta una sudadera gris, rota.', 'Abajo de la cadera ya no hay nada.');
   await c.decir(L('mateo:miedo', '...¿Kevin?'));
   c.musica(null, 0, true);
   await PM.cineKevin(c.escena);
@@ -852,16 +865,40 @@ N.hielera = async c => {
   c.musica(null);
   PM.estado.flags.linterna_apagada = false;
   if (r === 'calmado') {
-    // lo calmó con la flauta: Kevin se va vivo
+    // lo calmó con la flauta: Kevin se va vivo, arrastrándose al túnel
     c.set('kevin_calmado');
-    await c.decir('Kevin se queda acurrucado en el agua mucho rato. Mateo no se mueve.', 'Luego Kevin levanta la cabeza. Con la voz de antes, la suya, muy bajito:');
-    await c.decir('—Gracias.', 'Se da la vuelta y se arrastra hacia el túnel. Antes de meterse, voltea una vez.', 'Luego el agua se lo lleva. Vivo.');
+    await c.decir('Kevin se queda encogido en el piso mucho rato. Mateo no se mueve.', 'Luego Kevin levanta la cabeza. Con la voz de antes, la suya, muy bajito:');
+    await c.decir('—Gracias.');
+    if (kv) {
+      await kv.mover(592, 150, 16);
+      kv.setDir('down'); await c.esperar(1600); // voltea una vez
+      kv.setDir('up');
+      kv.mover(592, 126, 10); await kv.desvanecer(2200, 0); kv.quitar();
+    }
+    await c.esperar(600);
     await c.decir(L('mateo:triste', 'Le voy a decir a tu mamá que agarraste señal, Kevin.'));
     c.pista('kevin_vivo');
   } else {
+    // lo mató: queda tendido, y algo desde el túnel se lo lleva
     c.set('kevin_muerto');
-    await c.decir('El agua se pone quieta. Kevin flota boca arriba, junto al túnel.', 'Por un segundo, entre el pelo mojado, Mateo le ve la cara. Es la del volante. Tiene diecisiete años.', 'Luego la corriente del túnel lo jala, despacio, y se lo lleva.');
-    await c.decir(L('mateo:triste', '...Perdóname, Kevin.'), 'En el agua queda flotando su pulsera de plástico blanco.');
+    let pul = null;
+    if (kv) {
+      kv.pose(9); await c.esperar(1400);
+      await c.decir('Kevin queda tendido boca abajo en el lodo.', 'Por un segundo, entre el pelo mojado, Mateo le ve la cara. Es la del volante. Tiene diecisiete años.');
+      pul = c.escena.add.rectangle(kv.x - 10, kv.y - 6, 5, 3, 0xf0f0e8).setDepth(kv.y + 1); // la pulsera blanca
+      c.sacudir(300, 0.003); c.sonido('latido');
+      await c.esperar(900);
+      // lo jalan desde el túnel, a tirones
+      for (const [x, y, ms] of [[548, 190, 800], [562, 172, 1100], [578, 156, 900], [592, 138, 1400]]) {
+        kv.pose(9 + Math.floor(Math.random() * 3));
+        await new Promise(res => c.escena.tweens.add({ targets: kv.sprite, x, y, duration: ms, ease: 'Sine.easeInOut', onComplete: res }));
+        kv.sombra.setPosition(x, y - 1);
+        await c.esperar(500);
+      }
+      await kv.desvanecer(1400, 0); kv.quitar();
+    } else await c.decir('Kevin queda tendido en el lodo. Algo, desde el túnel, se lo lleva.');
+    await c.decir(L('mateo:triste', '...Perdóname, Kevin.'), 'En el lodo quedó su pulsera de plástico blanco.');
+    if (pul) c.escena.tweens.add({ targets: pul, alpha: 0.4, duration: 900, yoyo: true, repeat: -1 });
     c.pista('kevin');
   }
   c.set('cisterna_ok');

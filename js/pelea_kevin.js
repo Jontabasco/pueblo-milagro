@@ -5,7 +5,7 @@
 //  4. Kevin habla entre turnos (frases que no se repiten).
 //  5. Con poca cordura la pantalla miente: barra falsa, comandos que cambian de nombre, Gabriel al fondo.
 //  6. La linterna: prendida le atinas mejor pero lo atrae; apagada fallas más pero a veces te pierde.
-//  7. Sonido: sin música en el agua, entra la música al salir, en la fase final solo un latido.
+//  7. Sonido: la música de combate normal; con poca vida se oye un latido.
 //  8. Si la pelea se alarga, el olor a sangre trae ratas.
 //  9. La flauta de Gabriel lo calma; si lo calmas del todo, Kevin se va vivo (otro final).
 {
@@ -57,7 +57,7 @@ PM.batallaKevin = (clave, op = {}) => async api => {
     PM.ui.combate.enemigos(filas);
   };
   const vidaHeroe = () => PM.ui.combate.estado(h.n, h.pv, h.max);
-  const pulso = () => api.latidos(h.pv <= h.max * 0.2 ? 430 : h.pv <= h.max * 0.35 ? 700 : K.fase === 3 ? 1000 : 0);
+  const pulso = () => api.latidos(h.pv <= h.max * 0.2 ? 430 : h.pv <= h.max * 0.35 ? 700 : 0);
   const spriteK = () => { const b = K.fase === 1 ? 'kevin_combate' : 'kevin_arrastra'; api.sprite(b, K.fase === 1 ? 1 : 1.3); if (K.brazo <= 0) api.sprite(b + '_manco'); };
   const frameK = () => api.enemigoFrame(K.pv <= K.max * 0.3 ? 2 : 0);
 
@@ -169,12 +169,10 @@ PM.batallaKevin = (clave, op = {}) => async api => {
       if (K.hundido != null) { await api.emerger(POS[K.hundido].x); K.hundido = null; }
       await msg('Kevin se agarra del borde de concreto y se arrastra fuera del agua.');
       await api.emerger(320); spriteK(); api.sonido('grito_ataque', 0.8);
-      await msg('Las piernas ya no le sirven: las arrastra, como trapos. Pero se mueve rápido. Muy rápido.');
-      PM.musica('02_combate_criatura', 0.6);
+      await msg('Ya no tiene piernas: debajo de la cadera solo le cuelgan jirones de pantalón y carne. Pero se mueve rápido. Muy rápido.');
       pulso();
     } else if (K.fase === 2 && K.pv <= K.max * 0.25) {
       K.fase = 3; K.cargado = null; K.seguidas = 0; K.pv = Math.max(K.pv, 5); barra();
-      PM.musica(null, 0, true);
       await msg('Kevin se cae de lado. Ya no se puede levantar.');
       await msg('Respira rápido, como un perro. Se arrastra hacia Mateo con lo que le queda.');
       pulso();
@@ -401,8 +399,8 @@ PM.batallaKevin = (clave, op = {}) => async api => {
 
   // ---- 9. la flauta: true = Kevin se calmó del todo; false = no ataca este turno; null = no funcionó ----
   async function flauta() {
-    api.sonido('flauta', 0.9);
-    await msg('Mateo se lleva la flauta de Gabriel a la boca. Cinco notas. Le salen mal, como a Gabriel.');
+    await msg('Mateo se lleva la flauta de Gabriel a la boca.');
+    api.sonido('flauta', 0.9); await api.esperar(6000);
     K.seguidas++;
     if (K.traicion && K.calma === 0 && Math.random() < 0.5) { await msg('Kevin se tapa los oídos. Ya no te cree.'); return null; }
     if (K.seguidas > 2 && K.fase < 3) { await msg('Kevin ya no la oye. Se la sabe. La canción ya no lo detiene.'); return null; }
@@ -412,9 +410,9 @@ PM.batallaKevin = (clave, op = {}) => async api => {
       await msg('Kevin se queda quieto un momento, escuchando. Pero todavía tiene la fuerza del miedo: sacude la cabeza como para quitársela.');
       return false;
     }
-    if (K.fase === 2 && Math.random() < 0.35) { await msg((K.brazo > 0 ? 'Kevin sacude la cabeza, se tapa los oídos... y se lanza igual.' : 'Kevin sacude la cabeza, se tapa un oído con la mano que le queda... y se lanza igual.')); return null; }
+    if (K.fase === 2 && Math.random() < 0.2) { await msg((K.brazo > 0 ? 'Kevin sacude la cabeza, se tapa los oídos... y se lanza igual.' : 'Kevin sacude la cabeza, se tapa un oído con la mano que le queda... y se lanza igual.')); return null; }
     K.calma += K.fase === 3 ? 2 : 1;
-    if (K.calma >= 5) {
+    if (K.calma >= 4) {
       for (const r of ratasVivas()) { r.vivo = false; api.quitar(r.i); }
       api.latidos(0); barra();
       await msg('Kevin deja de temblar. Se acurruca en el agua, como un niño chiquito.');
@@ -426,7 +424,6 @@ PM.batallaKevin = (clave, op = {}) => async api => {
     return false;
   }
 };
-// Kevin usa este guion, y empieza sin música: solo el agua.
+// Kevin usa este guion (con la música normal de combate).
 PM.ENEMIGOS.kevin.guion = PM.batallaKevin;
-PM.ENEMIGOS.kevin.musica = null;
 }

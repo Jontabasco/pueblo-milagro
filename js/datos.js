@@ -25,7 +25,7 @@ PM.SPRITES = {
   cofrade: { w: 23, h: 44 },
   cofrade_m: { w: 22, h: 44 },
   perro: { w: 44, h: 27 }, perro_combate: { w: 200, h: 190 },
-  kevin_combate: { w: 210, h: 210 }, kevin_arrastra: { w: 187, h: 119 }, ratas_combate: { w: 154, h: 121 }, rata_combate: { w: 110, h: 110 }, rey_ratas: { w: 192, h: 175 },
+  kevin_mapa: { w: 57, h: 49 }, kevin_combate: { w: 250, h: 210 }, kevin_combate_manco: { w: 250, h: 210 }, kevin_arrastra: { w: 167, h: 125 }, kevin_arrastra_manco: { w: 167, h: 125 }, ratas_combate: { w: 154, h: 121 }, rata_combate: { w: 110, h: 110 }, rey_ratas: { w: 192, h: 175 },
 };
 // Personajes que caminan. Hoja "ciclo4": 4 cuadros por dirección (frente 0-3, izquierda 4-7, espalda 8-11);
 // el cuadro 3 de cada fila es el de pie. Hoja "vieja": 0 frente, 1-2 pasos, 3 izquierda, 4-5 pasos, 6 espalda, 7-8 pasos.
@@ -33,7 +33,7 @@ PM.CICLOS = {
   ciclo4: { d: [0, 1, 2, 3], l: [4, 5, 6, 7], u: [8, 9, 10, 11], quieto: { down: 3, left: 7, up: 11 }, fps: 8 },
   vieja: { d: [1, 0, 2, 0], l: [4, 3, 5, 3], u: [7, 6, 8, 6], quieto: { down: 0, left: 3, up: 6 }, fps: 6 },
 };
-PM.CAMINANTES = { mateo: 'ciclo4', nino: 'ciclo4', gabriel: 'ciclo4', criatura: 'vieja', cofrade: 'ciclo4', cofrade_m: 'ciclo4' };
+PM.CAMINANTES = { mateo: 'ciclo4', nino: 'ciclo4', gabriel: 'ciclo4', criatura: 'vieja', kevin_mapa: 'vieja', cofrade: 'ciclo4', cofrade_m: 'ciclo4' };
 // Cuadro quieto por dirección para los demás (la derecha es la izquierda volteada)
 PM.POSES = {
   guardia: { down: 0, left: 2, up: 2, alt: 1 },

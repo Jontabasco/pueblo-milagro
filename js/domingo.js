@@ -506,8 +506,8 @@ PM.MAPAS.monte_dia = {
   disparadores: [
     { id: 'flauta', una: true, x: 640, y: 380, w: 220, h: 140, fn: async c => {
       c.sonido('flauta');
-      await c.esperar(1500);
-      await c.decir('Entre los árboles se oye una flauta. Una melodía de cinco notas, mal tocada.', L('mateo:miedo', 'Esa canción... Gabriel la tocaba todo el día. Mamá le había comprado una flauta de plástico en la feria.'),
+      await c.esperar(7200);
+      await c.decir(L('mateo:miedo', 'Esa canción... Gabriel la tocaba todo el día. Mamá le había comprado una flauta de plástico en la feria.'),
         'Viene de arriba. Del lado de la mina, no del río.');
     } },
   ],

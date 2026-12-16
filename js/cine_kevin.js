@@ -33,6 +33,25 @@ PM.cineKevin = s => new Promise(fin => {
     PM.audio.latido(); temblor(200, 0.002); await zz(700);
     sfx('sollozo', 0.5); await zz(900);
     PM.audio.latido(); temblor(300, 0.004); await zz(600);
+    // 1b. Sale del túnel: se arrastra con los brazos hacia la cámara (como la criatura de la mina en el prólogo)
+    if (s.textures.exists('kevin_arrastra') && s.textures.exists('fondo_cisterna')) {
+      plano('agua', 2); fondo.setTexture('fondo_cisterna').setScale(1);
+      const kv = s.add.sprite(322, 236, 'kevin_arrastra', 0).setOrigin(0.5, 1).setScale(0.32).setAlpha(0).setTint(0x464646);
+      capa.addAt(kv, 2);
+      await tw({ targets: kv, alpha: 1, duration: 700 });
+      sfx('quejido', 0.7);
+      for (let k = 0; k < 10; k++) {
+        kv.setFrame(k % 2 ? 1 : 0);
+        if (k % 3 === 0) PM.audio.latido();
+        if (k % 2) PM.audio.golpe();
+        const t = k / 9;
+        kv.setPosition(322 + Math.sin(k) * 3, 236 + t * 110).setScale(0.32 + t * 1.25);
+        const cl = Math.round(70 + t * 185); kv.setTint(Phaser.Display.Color.GetColor(cl, cl, cl)); // sale de la oscuridad del túnel
+        temblor(120, 0.002 + t * 0.006);
+        await zz(k < 5 ? 420 : 330);
+      }
+      kv.destroy();
+    }
     // 2. La mano destrozada se aferra a la orilla.
     plano('mano', 2.05); PM.audio.golpe(); temblor(250, 0.008);
     s.tweens.add({ targets: fondo, scale: 2.3, duration: 1800, ease: 'Sine.easeOut' });

@@ -295,7 +295,8 @@ class Mundo extends Phaser.Scene {
       irA: (m, sp) => s.cambiarMapa(m, sp),
       sacudir: (ms = 300, f = 0.01) => s.cameras.main.shake(ms, f),
       destello: (c, ms) => ui.destello(c, ms),
-      sonido: n => PM.audio[n] && PM.audio[n](),
+      // efectos sintetizados (PM.audio) o grabados (assets/sfx: flauta, quejido, sollozo...)
+      sonido: (n, v = 0.9) => { if (PM.audio[n]) return PM.audio[n](); if (s.cache.audio.exists('sfx_' + n)) s.sound.play('sfx_' + n, { volume: v }); },
       ambiente: n => PM.audio.ambiente(n),
       musica: (k, v, corte) => PM.musica(k, v, corte),
       tarjeta: (t, sub, ms, n) => ui.tarjeta(t, sub, ms, n),
@@ -671,11 +672,18 @@ class Combate extends Phaser.Scene {
         this.ocupado = false;
       },
       // burbujas en el agua en estas x (pista de por dónde va a salir)
+      // (la caja de texto tapa de y≈255 para abajo: las burbujas van arriba de ella)
       burbujas: xs => {
-        for (const x of xs) for (let k = 0; k < 9; k++) this.time.delayedCall(k * 140 + Math.random() * 100, () => {
-          const b = this.add.circle(x + Phaser.Math.Between(-18, 18), 258, Phaser.Math.Between(2, 5), 0xc8d8d0, 0).setStrokeStyle(1, 0xd8e8e0, 0.9).setDepth(12);
-          this.tweens.add({ targets: b, y: 238, alpha: 0, duration: 700, onComplete: () => b.destroy() });
-        });
+        for (const x of xs) {
+          for (let k = 0; k < 4; k++) this.time.delayedCall(k * 450, () => {
+            const o = this.add.ellipse(x, 236, 16, 5, 0x000000, 0).setStrokeStyle(1.5, 0xd8e8e0, 0.8).setDepth(12);
+            this.tweens.add({ targets: o, scaleX: 4, scaleY: 3, alpha: 0, duration: 1300, onComplete: () => o.destroy() });
+          });
+          for (let k = 0; k < 14; k++) this.time.delayedCall(k * 120 + Math.random() * 100, () => {
+            const b = this.add.circle(x + Phaser.Math.Between(-16, 16), 238, Phaser.Math.Between(2, 6), 0xc8d8d0, 0.25).setStrokeStyle(1.5, 0xeef8f0, 1).setDepth(12);
+            this.tweens.add({ targets: b, y: 206, alpha: 0, duration: 800, onComplete: () => b.destroy() });
+          });
+        }
       },
       // otro enemigo que llega a media pelea; devuelve su índice
       agregar: async g => {
@@ -766,8 +774,9 @@ PM.mostrarTitulo = async (sndIntro) => {
 // ---------- Música (archivos mp3, con fundido entre pistas) ----------
 // Pistas según la bitácora del proyecto (sección 4: Soundtrack del Capítulo 1)
 PM.PISTAS_INICIO = ['11_plaza_noche', '01_pesadilla_bosque'];
-PM.PISTAS_RESTO = ['02_combate_criatura', '04_carretera', '05_entrada', '06_plaza_tarde', '08_casa_elena', '12_gabriel_fin_capitulo', '13_iglesia'];
+PM.PISTAS_RESTO = ['02_combate_criatura', '04_carretera', '05_entrada', '06_plaza_tarde', '08_casa_elena', '12_gabriel_fin_capitulo', '13_iglesia', '14_escuela_noche'];
 let pista = null, pistaClave = null, pistaVol = 0.55;
+PM.musicaClave = () => pistaClave;
 const pedidas = new Set();
 // Descarga pistas en segundo plano con el cargador de la escena de arranque, que nunca se detiene
 PM.precargar = claves => {

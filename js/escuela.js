@@ -65,7 +65,7 @@ PM.MAPAS.zona_escolar = {
     for (let x = 262; x < 1140; x += 48) if (x < 570 || x > 710) c1(s, 'reja_escuela', x, 584);
     es(s, 'porton_i', 604, 588); es(s, 'porton_d', 688, 588);
     const g = s.add.graphics().setDepth(300);
-    g.fillStyle(0x2a2e30); for (let y = 330; y < 584; y += 6) { g.fillRect(250, y, 3, 4); g.fillRect(1130, y, 3, 4); }
+    g.fillStyle(0x2a2e30); for (let y = 118; y < 584; y += 6) { g.fillRect(250, y, 3, 4); g.fillRect(1130, y, 3, 4); } // la reja cerca toda la escuela, también por los lados
     es(s, 'asta', 470, 384); c1(s, 'columpios', 310, 470);
     es(s, 'canasta', 746, 532); es(s, 'estrado', 820, 424);
     es(s, 'arbol_blanco', 1060, 476); es(s, 'bicis', 880, 566); es(s, 'llantas', 362, 548); es(s, 'tambo', 884, 352);
@@ -73,7 +73,7 @@ PM.MAPAS.zona_escolar = {
     A.pz(s, 'laurel', 200, 560); A.pz(s, 'laurel', 1180, 440); A.pz(s, 'agave', 360, 300); A.pz(s, 'bote', 900, 590); A.pz(s, 'poste', 1070, 604);
     A.pz(s, 'farol', 560, 600); A.pz(s, 'farol', 960, 600);
   },
-  solidos: [[400, 160, 480, 166], [890, 220, 222, 112], [0, 0, 1280, 120], [254, 572, 370, 18], [668, 572, 472, 18], [250, 330, 6, 250], [1128, 330, 6, 250],
+  solidos: [[400, 160, 480, 166], [890, 220, 222, 112], [0, 0, 1280, 120], [254, 572, 370, 18], [668, 572, 472, 18], [250, 120, 6, 460], [1128, 120, 6, 460],
     [1124, 500, 132, 86], [40, 480, 140, 108], [440, 360, 30, 20], [280, 450, 60, 22], [740, 520, 12, 12], [0, 700, 1280, 20], [782, 400, 76, 22], [1050, 462, 20, 12], [850, 548, 60, 16], [332, 534, 60, 12], [874, 340, 22, 12]],
   spawns: { inicio: [30, 646, 'right'], escuela: [640, 344, 'down'], salida: [640, 560, 'up'] },
   musica: () => f('noche') ? null : '08_casa_elena',

@@ -65,7 +65,14 @@ PM.MAPAS.zona_escolar = {
     for (let x = 262; x < 1140; x += 48) if (x < 570 || x > 710) c1(s, 'reja_escuela', x, 584);
     es(s, 'porton_i', 604, 588); es(s, 'porton_d', 688, 588);
     const g = s.add.graphics().setDepth(300);
-    g.fillStyle(0x2a2e30); for (let y = 118; y < 584; y += 6) { g.fillRect(250, y, 3, 4); g.fillRect(1130, y, 3, 4); } // la reja cerca toda la escuela, también por los lados
+    // la reja cerca toda la escuela, también por los lados (vista desde arriba: barrotes, travesaños y postes)
+    for (const x of [252, 1131]) {
+      const r = s.add.graphics().setDepth(300);
+      r.fillStyle(0x000000, 0.25).fillRect(x + 2, 118, 6, 466);               // sombra
+      r.fillStyle(0x3a3036).fillRect(x - 3, 118, 2, 466).fillRect(x + 3, 118, 2, 466); // travesaños
+      for (let y = 120; y < 584; y += 5) { r.fillStyle(0x2a2226).fillRect(x - 4, y, 10, 2); r.fillStyle(0x6a5a62).fillRect(x - 4, y, 10, 1); } // barrotes
+      for (let y = 118; y < 584; y += 48) { r.fillStyle(0x1a1416).fillRect(x - 5, y, 12, 8); r.fillStyle(0x7a6a72).fillRect(x - 4, y + 1, 10, 2); } // postes
+    }
     es(s, 'asta', 470, 384); c1(s, 'columpios', 310, 470);
     es(s, 'canasta', 746, 532); es(s, 'estrado', 820, 424);
     es(s, 'arbol_blanco', 1060, 476); es(s, 'bicis', 880, 566); es(s, 'llantas', 362, 548); es(s, 'tambo', 884, 352);

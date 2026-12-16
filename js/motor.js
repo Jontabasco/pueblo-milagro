@@ -336,7 +336,12 @@ class Mundo extends Phaser.Scene {
       this.cameras.main.shake(400, 0.015);
       this.time.delayedCall(500, () => {
         this.scene.pause();
-        this.scene.launch('Combate', { cfg, fin: r => { this.scene.stop('Combate'); this.scene.resume(); PM.ui.combate.mostrar(false); res(r); } });
+        this.scene.launch('Combate', { cfg, fin: r => {
+          this.scene.stop('Combate'); this.scene.resume(); PM.ui.combate.mostrar(false);
+          // al terminar la pelea, vuelve la música (y el ambiente) del lugar; el guion puede cambiarla después
+          const M = this.M; PM.audio.ambiente(typeof M.amb === 'function' ? M.amb() : M.amb); PM.musica(typeof M.musica === 'function' ? M.musica() : M.musica || null);
+          res(r);
+        } });
       });
     });
   }
